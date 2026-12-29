@@ -10,5 +10,6 @@
   ],
   "image": "docs/screen.png",
   "sounds": "CC0: 35 synthesized for Understory, 117 recordings by Versilian Studios, Ben Burnes, Kenney, rubberduck, Nox_Sound and others, listed in sounds/CREDITS.md",
-  "color": "#FFDDA6"
+  "color": "#FFDDA6",
+  "verify": "hub-6f56ed20"
 }
