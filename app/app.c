@@ -7,7 +7,7 @@
 #include "scene.h"
 
 /* ---------------------------------------------------------------- colori --- */
-#define K_BG 0x050607u
+#define K_BG 0x060607u
 #define K_CARD 0x101314u
 #define K_LINE 0x22282Au
 #define K_DIM 0x566063u
@@ -595,7 +595,7 @@ static void draw_cine_bottom(void)
         uint32_t v = pj.s[ui.cur][ui.bar * 16u + i].vel;
         d_rect(x, 6, 10, here ? 3 : 2, here ? K_TEXT : v ? c : K_LINE);
     }
-    if (fx_mask) { for (i = 0; !(fx_mask >> i & 1u); i++) ; if (fx_time < 7u) i = fx_time; title(10, 17, &F_S, FXN[i], scene_now()->light, 2); }
+    if (fx_mask) { i = 0; while (!(fx_mask >> i & 1u)) i++; if (fx_time < 7u) i = fx_time; title(10, 17, &F_S, FXN[i], scene_now()->light, 2); }
     else if (ui.cap_until) { title(10, 17, &F_S, ui.cap[0], c, 2); title(230 - title_w(&F_S, ui.cap[1], 1), 17, &F_S, ui.cap[1], K_TEXT, 1); }
     d_end(204);
 }

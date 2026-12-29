@@ -7,7 +7,7 @@ enum { PT_MOTES, PT_RAIN, PT_EMBERS, PT_SNOW, PT_FLIES };
 typedef struct { rgb_t top, mid, hor, light, far_, near_; uint8_t cx, cy, r, fg, pt; } scene_t;   /* cx pixel; cy, r su 168 */
 static const scene_t SCENES[16] = {
     {0x0C171Fu, 0x2B4652u, 0xA9B5A6u, 0xF6E6C4u, 0x5F7A82u, 0x070C0Fu, 164, 58, 15, FG_PINES, PT_MOTES},     /* FOG */
-    {0x09140Cu, 0x2A4A2Eu, 0xC2C27Au, 0xFFEBA6u, 0x5A7A4Au, 0x050A06u, 84, 62, 20, FG_TRUNKS, PT_FLIES},     /* FERN */
+    {0x09140Cu, 0x2A4A2Eu, 0xC2C27Au, 0xFFEBA6u, 0x5A7A4Au, 0x060A06u, 84, 62, 20, FG_TRUNKS, PT_FLIES},     /* FERN */
     {0x08111Du, 0x22405Eu, 0x86AABAu, 0xE2F0F4u, 0x3F6076u, 0x060B12u, 176, 44, 11, FG_HILLS, PT_RAIN},      /* DEW */
     {0x14080Bu, 0x5E2318u, 0xEA8040u, 0xFFD794u, 0x7A3222u, 0x0B0506u, 120, 84, 26, FG_HILLS, PT_EMBERS},    /* EMBER */
     {0x0A1322u, 0x2E4A6Au, 0xE8A070u, 0xFFDDA6u, 0x3A506Au, 0x070D16u, 120, 82, 18, FG_SEA, PT_MOTES},       /* TIDE */
@@ -18,8 +18,8 @@ static const scene_t SCENES[16] = {
     {0x06100Eu, 0x1C4038u, 0x7FB29Au, 0xE6F6DCu, 0x2F5A4Cu, 0x030807u, 150, 48, 10, FG_TRUNKS, PT_RAIN},     /* foresta bagnata */
     {0x120C20u, 0x4C2E58u, 0xE07A6Au, 0xFFD2A0u, 0x4A3050u, 0x0A0712u, 96, 84, 20, FG_SEA, PT_FLIES},        /* mare viola */
     {0x1A0E08u, 0x7A4420u, 0xF4B860u, 0xFFF0C0u, 0x8A5630u, 0x100905u, 150, 80, 28, FG_HILLS, PT_MOTES},     /* sabbia */
-    {0x04060Eu, 0x101C3Au, 0x3C5C90u, 0xE8EEFFu, 0x1E3058u, 0x02040Au, 180, 40, 14, FG_SEA, PT_RAIN},        /* notte sul mare */
-    {0x060E18u, 0x15484Eu, 0x7ADCB0u, 0xE0FFF0u, 0x24565Cu, 0x040A0Cu, 70, 50, 9, FG_HILLS, PT_SNOW},        /* aurora */
+    {0x03060Eu, 0x101C3Au, 0x3C5C90u, 0xE8EEFFu, 0x1E3058u, 0x02040Au, 180, 40, 14, FG_SEA, PT_RAIN},        /* notte sul mare */
+    {0x060E18u, 0x15484Eu, 0x7ADCB0u, 0xE0FFF0u, 0x24565Cu, 0x030A0Cu, 70, 50, 9, FG_HILLS, PT_SNOW},        /* aurora */
     {0x0C0C10u, 0x4A2A34u, 0xD86A50u, 0xFFC8A0u, 0x58303Au, 0x08070Au, 168, 90, 24, FG_PINES, PT_EMBERS},    /* bosco e braci */
     {0x101214u, 0x3E4648u, 0x9CA4A0u, 0xF0EEE4u, 0x5A6462u, 0x090B0Bu, 112, 60, 16, FG_TRUNKS, PT_SNOW},     /* bosco grigio */
 };
