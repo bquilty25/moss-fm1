@@ -1,4 +1,4 @@
-# MOSS in fm1-base's simulator
+# UNDERSTORY in fm1-base's simulator
 wait 600
 shot avvio.png
 tap PLAY

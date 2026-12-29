@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Moss drum machine</title>
-<meta name="claude:search" content="Moss is a foley drum machine for organic house, designed as firmware for the M-VAVE FM-1 and playable in the browser. It has 152 sounds: 8 synth kicks and 144 foley hits (twigs, leaves, paper, water, glass, claps and hand drums layered with foley), 54 presets and 16 effects to play live. Black keys choose 11 tracks, white keys set 16 steps, knobs shape the sounds. Cinematic night landscapes move with the hits and can fill the screen. Groovebox, step sequencer, visualizer, simulator.">
+<html lang="en"><head><meta charset="utf-8"><title>Understory drum machine</title>
+<meta name="claude:search" content="Understory is a foley drum machine for organic house, designed as firmware for the M-VAVE FM-1 and playable in the browser. It has 152 sounds: 8 synth kicks and 144 foley hits (twigs, leaves, paper, water, glass, claps and hand drums layered with foley), 54 presets and 16 effects to play live. Black keys choose 11 tracks, white keys set 16 steps, knobs shape the sounds. Cinematic night landscapes move with the hits and can fill the screen. Groovebox, step sequencer, visualizer, simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
@@ -21,7 +21,7 @@ button{font-family:inherit;font-weight:600;touch-action:none;user-select:none;-w
 #full{position:absolute;top:14px;right:max(16px,3vw);height:44px;padding:0 16px;border:1px solid #fff6;border-radius:4px;background:#0008;color:#fff;font-size:15px}
 </style>
 <div id="hero"><canvas id="film" width="240" height="90" aria-label="Landscape that moves with the music"></canvas><button id="full">Full screen</button>
-<div class="in"><h1>Moss</h1><p>A foley drum machine for organic house, made for the FM-1. Press Play, then hold the effects.</p></div></div>
+<div class="in"><h1>Understory</h1><p>A foley drum machine for organic house, made for the FM-1. Press Play, then hold the effects.</p></div></div>
 <style>
 #box{position:relative;margin-top:clamp(-56px,-5vw,-24px);background:linear-gradient(#1d2123,#121516);border-radius:14px;padding:18px;box-shadow:inset 0 1px 0 #ffffff1f,0 24px 60px #000}
 .top{display:grid;grid-template-columns:minmax(200px,330px) minmax(0,1fr);gap:20px;align-items:center}
@@ -62,7 +62,7 @@ button{font-family:inherit;font-weight:600;touch-action:none;user-select:none;-w
 <li><b>SAVE + white key</b>Saves to one of 16 slots. SEL + white key loads it.</li>
 <li><b>SEL + black key</b>Mutes the track. SEL + REC clears it. SEL + HOME undoes a load, a preset change or a clear.</li>
 <li><b>What moves the picture</b>The kick lights the sun or moon, thuds thicken the mist, snaps flash the sky, water, glass and metal light stars.</li>
-</ul><p>From the computer keyboard: space for Play, 1–9, 0 and ' for the black keys, QWERTYUI and ASDFGHJK for the white keys, Z to comma for the first eight effects. Slots saved on this page are lost when you close it.</p><p>35 sounds, kicks included, are synthesized for Moss. The other 117 are CC0 (public domain) recordings by Versilian Studios, Ben Burnes, Kenney, rubberduck, Nox_Sound, Iochi Glaucus, AidanSounds, kikuchiyo and others. The full list is in the source package.</p></div></div>
+</ul><p>From the computer keyboard: space for Play, 1–9, 0 and ' for the black keys, QWERTYUI and ASDFGHJK for the white keys, Z to comma for the first eight effects. Slots saved on this page are lost when you close it.</p><p>35 sounds, kicks included, are synthesized for Understory. The other 117 are CC0 (public domain) recordings by Versilian Studios, Ben Burnes, Kenney, rubberduck, Nox_Sound, Iochi Glaucus, AidanSounds, kikuchiyo and others. The full list is in the source package.</p></div></div>
 <script src="firmware.js"></script>
 <script>{
 const $=i=>document.getElementById(i),BN=['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC','OCT−','OCT+'],ORD=[4,2,0,3,5,6,1,8,9,7,12,13,11,10];

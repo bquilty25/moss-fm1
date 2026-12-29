@@ -1,5 +1,5 @@
-# Builds the firmware on GitHub (Linux). The result is in the artifact "moss-firmware".
-name: Build Moss
+# Builds the firmware on GitHub (Linux). The result is in the artifact "understory-firmware".
+name: Build Understory
 on:
   push:
   workflow_dispatch:
@@ -34,15 +34,30 @@ jobs:
         run: |
           base/.venv/bin/python base/tools/build.py app --host
           mkdir -p out/sim
-          app/build/host/moss_host tests/base.txt out/sim
+          app/build/host/understory_host tests/base.txt out/sim
       - name: Firmware
         run: |
-          base/.venv/bin/python base/tools/build.py app
-          sha256sum app/build/moss.fwsc
+          case "$GITHUB_REF" in refs/tags/v*) set -- --release "${GITHUB_REF_NAME#v}" ;; *) set -- ;; esac
+          base/.venv/bin/python base/tools/build.py app "$@"
+          sha256sum app/build/understory.fwsc
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
-          name: moss-firmware
+          name: understory-firmware
           path: |
-            app/build/moss.fwsc
+            app/build/understory.fwsc
             out/sim/*.png
           if-no-files-found: error
+  release:                               # a tag v1.2.3 also makes a GitHub release with the package
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: firmware
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n understory-firmware
+          f=$(find . -name understory.fwsc); sha256sum "$f"
+          gh release create "$GITHUB_REF_NAME" "$f" -R "$GITHUB_REPOSITORY" --title "Understory ${GITHUB_REF_NAME#v}" --notes "Foley drum machine for the M-VAVE FM-1. Back up your FM-1 before you install it. SHA-256: $(sha256sum "$f" | cut -d' ' -f1)"

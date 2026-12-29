@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* MOSS: drum machine foley per organic house. Tasti neri = 11 suoni, tasti bianchi = 16 step. */
+/* UNDERSTORY: drum machine foley per organic house. Tasti neri = 11 suoni, tasti bianchi = 16 step. */
 #define ENG_POOL PLAT_POOL
 #include "engine.h"
 #include "presets.h"

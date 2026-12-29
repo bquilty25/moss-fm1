@@ -1,12 +1,12 @@
-# Moss
+# Understory
 
 A foley drum machine for organic house, for the **M-VAVE FM-1**. 11 tracks (kick, thud, snap, wood, paper, cloth, motion, shake, water, glass, metal), 16 steps a bar, up to 4 bars, 152 sounds, 54 presets, 16 slots, 16 effects to play live, echo, reverb. The kicks are synthesized; everything else is foley, some of it layered with recorded hand percussion (conga, cajon, frame drum, bongo, claps, shakers). Background noise (rain, vinyl, forest, sea) is off until you press ARP. Sixteen landscapes move with the hits.
 
-**Status: not tried on an FM-1 yet.** The code passes its tests on a computer. The `.fwsc` package has not been built or installed yet.
+**Status: not tried on an FM-1 yet.** The code passes its tests on a computer. The `.fwsc` package builds on GitHub.
 
 ## Sounds
 
-`sounds/` holds 152 files: 8 kicks, 12 for each track, then 24 more claps, woods and other foley; ALGO shows them right after the other sounds of their track. 35 are synthesized for Moss by `tools/synth_sounds.py`: the 8 kicks and 27 modelled foley hits. The other 117 are real recordings under CC0 1.0 (public domain). Every foley hit starts on its attack; most are short, some have a longer tail. You can share this repository and the built firmware. [sounds/CREDITS.md](sounds/CREDITS.md) lists who recorded what.
+`sounds/` holds 152 files: 8 kicks, 12 for each track, then 24 more claps, woods and other foley; ALGO shows them right after the other sounds of their track. 35 are synthesized for Understory by `tools/synth_sounds.py`: the 8 kicks and 27 modelled foley hits. The other 117 are real recordings under CC0 1.0 (public domain). Every foley hit starts on its attack; most are short, some have a longer tail. You can share this repository and the built firmware. [sounds/CREDITS.md](sounds/CREDITS.md) lists who recorded what.
 
 To use your own, replace WAV files in `sounds/`, keep `sounds/map.json` in step and run `python3 tools/make_sounds.py` (needs numpy and scipy). Share the result only if your samples' licence allows it.
 
@@ -21,14 +21,14 @@ Hold FX and press white keys 1 to 16, or press FX twice to keep the white keys o
 ## Build it from a Mac
 
 1. Unzip, then in GitHub Desktop: File > Add Local Repository, choose this folder, click "create a repository", then "Publish repository". (GitHub's web page takes at most 100 files at a time and hides `.github`, so the app is easier.)
-2. Open the **Actions** tab. "Build Moss" starts by itself.
-3. When it is green, download the `moss-firmware` artifact. It contains `moss.fwsc`.
+2. Open the **Actions** tab. "Build Understory" starts by itself.
+3. When it is green, download the `understory-firmware` artifact. It contains `understory.fwsc`.
 
 If a step is red, don't install anything: its log says what to fix.
 
 ## Install the file you built
 
-The hub installs only firmwares it lists. For your own `moss.fwsc` use [M-Flasher](https://jvitkauskas.github.io/m-apps/flasher/guide/): DOWNLOAD MODE, BACKUP FULL FLASH, then FLASH FIRMWARE.
+The hub installs only firmwares it lists. For your own `understory.fwsc` use [M-Flasher](https://jvitkauskas.github.io/m-apps/flasher/guide/): DOWNLOAD MODE, BACKUP FULL FLASH, then FLASH FIRMWARE.
 
 ## Before you install
 

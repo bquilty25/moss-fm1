@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* MOSS per M-VAVE FM-1: la meta' dell'app nel contratto con fm1-base (base/include/plat.h). */
+/* UNDERSTORY per M-VAVE FM-1: la meta' dell'app nel contratto con fm1-base (base/include/plat.h). */
 #pragma once
 #include <stdint.h>
 #include "plat.h"
-#define APP_NAME "MOSS"
+#define APP_NAME "UNDERSTORY"
 #define APP_SPLASH_RGB RGB(158, 190, 104)
 #define APP_BLOCK 256u
 #define APP_CANVAS_PX (240u * 48u)              /* l'app disegna sulla propria striscia (draw.h) */
