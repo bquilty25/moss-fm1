@@ -1,0 +1,15 @@
+# MOSS in fm1-base's simulator
+wait 600
+shot avvio.png
+tap PLAY
+wait 2000
+wav suona.wav
+wait 2000
+wavstop
+expect peak_db_min -30
+shot suona.png
+tap PLAY
+wait 200
+tap SAVE
+wait 100
+expect store_writes 2

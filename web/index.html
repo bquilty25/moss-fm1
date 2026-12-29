@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moss drum machine</title>
+<meta name="claude:search" content="Moss is a foley drum machine for organic house, designed as firmware for the M-VAVE FM-1 and playable in the browser. It has 152 sounds: 8 synth kicks and 144 foley hits (twigs, leaves, paper, water, glass, claps and hand drums layered with foley), 54 presets and 16 effects to play live. Black keys choose 11 tracks, white keys set 16 steps, knobs shape the sounds. Cinematic night landscapes move with the hits and can fill the screen. Groovebox, step sequencer, visualizer, simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#050607;--ink:#f1ebda;--soft:#a3adaf;--line:#22282a;--sun:#ffdda6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 'Barlow Semi Condensed',Arial Narrow,sans-serif;overflow-x:clip}
+.in{max-width:920px;margin:auto;padding-inline:max(16px,3vw)}
+h1{font-size:clamp(40px,8vw,72px);font-weight:600;line-height:1;margin:0;letter-spacing:.16em}h2{font-size:28px;font-weight:600;line-height:1.1;margin:0 0 18px}p{margin:0;max-width:64ch}
+button{font-family:inherit;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#hero{position:relative;background:#000}#film{display:block;width:100%;aspect-ratio:8/3;min-height:260px;max-height:62vh;object-fit:cover;background:#0c171f}
+#hero .in{position:absolute;inset:auto 0 0;padding-bottom:clamp(40px,8vw,84px);text-shadow:0 1px 12px #000c}
+#hero p{margin-top:8px;font-size:18px}
+#hero:fullscreen{display:grid;place-items:center}#hero:fullscreen .in,#hero:fullscreen #full{display:none}#hero:fullscreen #film{max-height:100vh;object-fit:contain}
+#full{position:absolute;top:14px;right:max(16px,3vw);height:44px;padding:0 16px;border:1px solid #fff6;border-radius:4px;background:#0008;color:#fff;font-size:15px}
+</style>
+<div id="hero"><canvas id="film" width="240" height="90" aria-label="Landscape that moves with the music"></canvas><button id="full">Full screen</button>
+<div class="in"><h1>Moss</h1><p>A foley drum machine for organic house, made for the FM-1. Press Play, then hold the effects.</p></div></div>
+<style>
+#box{position:relative;margin-top:clamp(-56px,-5vw,-24px);background:linear-gradient(#1d2123,#121516);border-radius:14px;padding:18px;box-shadow:inset 0 1px 0 #ffffff1f,0 24px 60px #000}
+.top{display:grid;grid-template-columns:minmax(200px,330px) minmax(0,1fr);gap:20px;align-items:center}
+#lcd{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:4px;border:8px solid #000;background:#000;display:block}
+#knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+.kn{display:grid;justify-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--soft);touch-action:none;cursor:ns-resize;border-radius:8px;padding:4px 0;user-select:none;-webkit-user-select:none}
+.kn i{width:52px;height:52px;border-radius:50%;background:linear-gradient(160deg,#4a5255,#1a1e20 65%);box-shadow:0 0 0 1px #000,0 6px 12px #000a;position:relative}
+.kn i::after{content:"";position:absolute;left:25px;top:5px;width:2px;height:15px;background:var(--sun)}
+#btns{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+#btns button{height:44px;border:0;border-radius:4px;background:#2a3033;color:var(--soft);font-size:14px;padding:0;box-shadow:inset 0 1px 0 #ffffff14}
+#btns .on{background:var(--sun);color:#1a1206}#btns .red{background:#e4573d;color:#fff}#btns .lock,.lock{outline:2px solid #e4573d;outline-offset:-2px}
+.kb{overflow-x:auto;margin-top:16px;padding-bottom:4px}
+#keys{position:relative;height:168px;min-width:600px;display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+#keys button{border:0;touch-action:pan-x;padding:0 0 9px;display:flex;align-items:end;justify-content:center;font-size:14px}
+.w{background:linear-gradient(#b9b6ab,#e2dfd3);border-radius:0 0 4px 4px;color:#4c5354}.w.dim{background:linear-gradient(#a7a79d,#cfcdc0)}.w.on{background:linear-gradient(#d9a95e,var(--sun));color:#241705}
+.b{position:absolute;top:0;width:4.7%;height:98px;background:linear-gradient(#0a0c0d,#1b1f21);color:#8e989a;border-radius:0 0 4px 4px}.b.dim{background:linear-gradient(#14181a,#30373a)}.b.on{background:linear-gradient(#7a2c1d,#e4573d);color:#fff}
+#fx{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:14px}#fx button{height:44px;border:1px solid #3a4346;border-radius:4px;background:#0b0d0e;color:var(--soft);font-size:14px;padding:0 2px}#fx .on{background:var(--sun);color:#1a1206}
+#hint{position:relative;margin-top:20px;color:var(--soft);font-size:16px}
+@media(max-width:620px){#fx{grid-template-columns:repeat(4,1fr)}.top{grid-template-columns:1fr}#lcd{max-width:300px;margin:auto}#btns button{font-size:13px}#box{padding:12px}}
+</style>
+<div class="in"><div id="box"><div class="top"><canvas id="lcd" width="240" height="240" aria-label="Firmware screen"></canvas><div id="knobs"></div></div>
+<div id="btns"></div><div class="kb"><div id="keys"></div></div><div id="fx" aria-label="Live effects"></div></div>
+<p id="hint">Knobs: drag up and down, or use the wheel. With a mouse, <b>Shift + click</b> holds a key or an effect until you click it again.</p></div>
+<style>#g{margin-top:48px;border-top:1px solid var(--line);padding-block:44px 60px}#g ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px 36px}#g li{color:var(--soft)}#g b{display:block;font-size:19px;font-weight:600;color:var(--ink)}#g p{margin-top:20px;color:var(--soft)}</style>
+<div id="g"><div class="in"><h2>How to play it</h2><ul>
+<li><b>Black keys</b>Play and select one of 11 drum tracks: kick, thud, snap, wood, paper, cloth, motion, shake, water, glass, metal.</li>
+<li><b>White keys</b>Turn the 16 steps of the selected track on and off.</li>
+<li><b>ARP: background noise</b>One press turns it on or off. It starts off. When it's on, K1–K4 set its type, amount, tone and pump. Its volume stays steady, even with the kick, the effects or a new preset. Turn up PUMP only if you want the kick to duck it.</li>
+<li><b>Live effects</b>Hold FX and press white keys: 16 effects while you hold them, several at once. Or press FX twice to keep the white keys on effects, with K1–K4 for depth, speed, color and mix. SEL + key locks one on.</li>
+<li><b>Hold a step + K1–K4</b>Change that hit only: force, chance, repeat, pitch.</li>
+<li><b>Preset</b>54 of them, each with its own sounds, pattern and landscape. Some tracks start empty, ready for your steps. Hold SEL to keep your pattern.</li>
+<li><b>Algo</b>Changes the track's sound. There are 152: 8 kicks, then at least 12 for each track, with extra claps in SNAP (20) and extra woods in WOOD (19). DECAY shortens any of them.</li>
+<li><b>Select</b>Sets the tempo.</li>
+<li><b>EDIT, ENV, FX, LFO, GLO</b>Choose what K1–K4 do: sound, feel, space, noise, time.</li>
+<li><b>REC while playing</b>Records what you play to the nearest step.</li>
+<li><b>SEQ</b>Goes to the next bar. Hold SEQ and press white 1–4 to set the number of bars.</li>
+<li><b>HOME, then HOME again</b>Opens Cinema: the landscape fills the FM-1's screen. Every control still works. HOME goes back.</li>
+<li><b>SAVE + white key</b>Saves to one of 16 slots. SEL + white key loads it.</li>
+<li><b>SEL + black key</b>Mutes the track. SEL + REC clears it. SEL + HOME undoes a load, a preset change or a clear.</li>
+<li><b>What moves the picture</b>The kick lights the sun or moon, thuds thicken the mist, snaps flash the sky, water, glass and metal light stars.</li>
+</ul><p>From the computer keyboard: space for Play, 1–9, 0 and ' for the black keys, QWERTYUI and ASDFGHJK for the white keys, Z to comma for the first eight effects. Slots saved on this page are lost when you close it.</p><p>35 sounds, kicks included, are synthesized for Moss. The other 117 are CC0 (public domain) recordings by Versilian Studios, Ben Burnes, Kenney, rubberduck, Nox_Sound, Iochi Glaucus, AidanSounds, kikuchiyo and others. The full list is in the source package.</p></div></div>
+<script src="firmware.js"></script>
+<script>{
+const $=i=>document.getElementById(i),BN=['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC','OCT−','OCT+'],ORD=[4,2,0,3,5,6,1,8,9,7,12,13,11,10];
+const EN=['Select (BPM)','Algo (sound)','Preset','K1','K2','K3','K4'],EO=[2,1,0,3,4,5,6],WK=[0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26],BK=[1,3,5,8,10,13,15,17,20,22,25],AT=[0,1,2,4,5,7,8,9,11,12,14];
+$('knobs').innerHTML=EO.map(e=>`<div class="kn" tabindex="0" role="slider" aria-valuenow="0" aria-label="${EN[e]}" data-e="${e}"${e==0?' style="grid-column:span 2"':''}><i></i>${EN[e]}</div>`).join('');
+$('btns').innerHTML=ORD.map(b=>`<button data-b="${b}">${BN[b]}</button>`).join('');
+$('keys').innerHTML=WK.map((k,i)=>`<button class="w" data-k="${k}" aria-label="Step ${i+1}">${i+1}</button>`).join('')+BK.map((k,i)=>`<button class="b" data-k="${k}" aria-label="Track ${i+1}" style="left:${(AT[i]+1)*6.25-2.35}%">${i+1}</button>`).join('');
+const FN=['Repeat 1/8','Repeat 1/16','Repeat 1/32','Roll','Reverse','Half speed','Tape stop','Low pass','High pass','Radio','Crush','Gate','Echo','Space','Flanger','No kick'];
+$('fx').innerHTML=FN.map((n,i)=>`<button data-f="${i}">${n}</button>`).join('');
+$('full').onclick=()=>{const h=$('hero');h.requestFullscreen?h.requestFullscreen().catch(()=>$('full').textContent='Not available here'):$('full').textContent='Not available here'};
+const bin=Uint8Array.from(atob(FW),c=>c.charCodeAt(0));
+WebAssembly.instantiate(bin,{}).then(({instance:{exports:x}})=>{
+x.boot();const g=$('lcd').getContext('2d'),f2=$('film').getContext('2d'),els=[...document.querySelectorAll('[data-b],[data-k]')],lock=new Set();
+let ac,last=0;
+const audio=()=>{if(ac){ac.resume();return}ac=new(window.AudioContext||webkitAudioContext)({sampleRate:44100});const p=ac.createScriptProcessor(1024,0,2);
+p.onaudioprocess=e=>{const l=e.outputBuffer.getChannelData(0),r=e.outputBuffer.getChannelData(1);for(let i=0;i<1024;i+=256){const f=new Float32Array(x.memory.buffer,x.render(3600),512);for(let j=0;j<256;j++){l[i+j]=f[2*j];r[i+j]=f[2*j+1]}}};p.connect(ac.destination);window._p=p;ac.resume()};
+const set=(el,d)=>{el.dataset.b?x.button(+el.dataset.b,d):x.key(+el.dataset.k,d)},tick=()=>x.frame(performance.now()>>>0);
+for(const el of els){
+ el.onpointerdown=e=>{audio();if(lock.has(el)){lock.delete(el);el.classList.remove('lock');set(el,0);tick();return}
+  set(el,1);tick();if(e.shiftKey){lock.add(el);el.classList.add('lock')}else el.dataset.d=1};
+ const up=()=>{if(el.dataset.d){delete el.dataset.d;set(el,0);tick()}};
+ el.onpointerup=el.onpointercancel=el.onpointerleave=up;el.oncontextmenu=e=>e.preventDefault();
+ el.onkeydown=e=>{if(e.key=='Enter'&&!e.repeat){audio();set(el,1);tick();set(el,0)}};
+}
+for(const k of document.querySelectorAll('.kn')){const e=+k.dataset.e,i=k.firstChild,div=e==2||e==1?16:5;let y=null,a=0,ang=0,w=0;
+ const go=n=>{if(!n)return;x.turn(e,n);ang+=n*12;i.style.transform=`rotate(${ang}deg)`};
+ k.onpointerdown=v=>{audio();y=v.clientY;a=0;k.setPointerCapture(v.pointerId)};
+ k.onpointermove=v=>{if(y===null)return;a+=y-v.clientY;y=v.clientY;const n=Math.trunc(a/div);a-=n*div;go(n)};k.onpointerup=k.onpointercancel=()=>y=null;
+ k.addEventListener('wheel',v=>{v.preventDefault();w-=v.deltaY;const n=Math.trunc(w/(div*5));w-=n*div*5;go(n)},{passive:false});
+ k.onkeydown=v=>{const n={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[v.key];if(n){v.preventDefault();go(n)}}}
+const pads=[...document.querySelectorAll('[data-f]')],down=new Set();
+const fx=(p,d)=>{if(d===down.has(p))return;const f=+p.dataset.f;if(d){if(!down.size){x.button(0,1);tick()}down.add(p);x.key(WK[f],1);tick()}else{down.delete(p);x.key(WK[f],0);tick();if(!down.size){x.button(0,0);tick()}}p.classList.toggle('on',d)};
+for(const p of pads){p.onpointerdown=e=>{audio();if(down.has(p))fx(p,false);else{fx(p,true);p.dataset.l=e.shiftKey?1:''}};p.onpointerup=p.onpointercancel=p.onpointerleave=()=>{if(!p.dataset.l)fx(p,false)};p.oncontextmenu=e=>e.preventDefault()}
+const fk={};'zxcvbnm,'.split('').forEach((c,i)=>fk[c]=pads[i]);
+addEventListener('keydown',e=>{const p=fk[e.key.toLowerCase()];if(p&&!e.repeat&&!e.metaKey&&!e.ctrlKey){audio();fx(p,true)}});addEventListener('keyup',e=>{const p=fk[e.key.toLowerCase()];if(p)fx(p,false)});
+const map={};'qwertyuiasdfghjk'.split('').forEach((c,i)=>map[c]=els.find(e=>e.dataset.k==WK[i]));"1234567890'".split('').forEach((c,i)=>map[c]=els.find(e=>e.dataset.k==BK[i]));map[' ']=els.find(e=>e.dataset.b==10);
+addEventListener('keydown',e=>{const m=map[e.key.toLowerCase()];if(!m||e.repeat||e.metaKey||e.ctrlKey||e.altKey){if(m&&e.key==' ')e.preventDefault();return}e.preventDefault();audio();set(m,1);tick()});
+addEventListener('keyup',e=>{const m=map[e.key.toLowerCase()];if(m&&!lock.has(m)){e.preventDefault();set(m,0);tick()}});
+addEventListener('blur',()=>{for(const p of [...down])if(!p.dataset.l)fx(p,false);for(const el of els)if(!lock.has(el))set(el,0)});
+const loop=t=>{const p=x.frame(performance.now()>>>0);g.putImageData(new ImageData(new Uint8ClampedArray(x.memory.buffer,p,230400).slice(),240,240),0,0);
+ if(t-last>45){last=t;f2.putImageData(new ImageData(new Uint8ClampedArray(x.memory.buffer,x.hero(),86400).slice(),240,90),0,0)}
+ const b=x.led(0)>>>0,k=x.led(1)>>>0,dk=x.led(3)>>>0;
+ for(const el of els){const B=el.dataset.b,n=+(B??el.dataset.k),on=(B?b:k)>>>n&1||(n==10&&B&&b>>>14&1);el.classList.toggle('on',!!on);el.classList.toggle('dim',!on&&!!(dk>>>n&1)&&!B);if(n==11&&B)el.classList.toggle('red',!!on)}
+ requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}).catch(e=>{$('hint').textContent='The simulator does not start in this browser: '+e.message});
+}</script></body></html>

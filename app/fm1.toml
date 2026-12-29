@@ -1,0 +1,12 @@
+# Impostazioni di compilazione (base/tools/build.py)
+name = "MOSS"
+id_prefix = "FM-1_7461"        # package identity: not in thefirmwarehub.com/kb's table on 2026-12-29
+usb_manufacturer = "Moss"
+usb_product = "MOSS FM-1"
+o2 = []
+words = "words.tsv"
+ble = false                    # senza Bluetooth: meno codice e meno rischi nella prima versione
+tagline = "foley drum machine for organic house"
+licence = "GPL-3.0-or-later"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Leo Kuroshita)."
+tags = ["drum-machine", "groovebox", "sequencer"]

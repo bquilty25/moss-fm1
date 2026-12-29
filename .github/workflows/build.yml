@@ -1,0 +1,48 @@
+# Builds the firmware on GitHub (Linux). The result is in the artifact "moss-firmware".
+name: Build Moss
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951   # v10.4.2
+      - name: Engine and interface tests
+        run: |
+          mkdir -p out
+          gcc -std=gnu99 -g -O1 -Wno-unused-function -fsanitize=address,undefined -Isim -o out/test sim/test.c -lm
+          out/test
+      - name: fm1-base, at a fixed version
+        run: |
+          git clone --recurse-submodules https://github.com/charlesvestal/fm1-base.git base
+          git -C base checkout -q 7bc43d485ee4bc3e2735f05beab88d5e897e4940
+          git -C base submodule update --init --recursive
+          test "$(git -C base/bsp rev-parse HEAD)" = e2b245b032017b5978aca1dcdffe2be7933d0f48
+      - name: JieLi compiler and SDK files (SHA-256 checked by fm1-base)
+        working-directory: base
+        run: |
+          uv sync --frozen --group extras
+          tools/setup_toolchain.sh --only jieli,ac79-sdk
+      - name: fm1-base simulator
+        run: |
+          base/.venv/bin/python base/tools/build.py app --host
+          mkdir -p out/sim
+          app/build/host/moss_host tests/base.txt out/sim
+      - name: Firmware
+        run: |
+          base/.venv/bin/python base/tools/build.py app
+          sha256sum app/build/moss.fwsc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: moss-firmware
+          path: |
+            app/build/moss.fwsc
+            out/sim/*.png
+          if-no-files-found: error

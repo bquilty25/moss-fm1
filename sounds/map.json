@@ -1,0 +1,762 @@
+{
+ "0": {
+  "file": "000_HEART.wav",
+  "name": "HEART",
+  "source": "synthesized"
+ },
+ "1": {
+  "file": "001_LOG.wav",
+  "name": "LOG",
+  "source": "synthesized"
+ },
+ "2": {
+  "file": "002_SOFT.wav",
+  "name": "SOFT",
+  "source": "synthesized"
+ },
+ "3": {
+  "file": "003_SOIL.wav",
+  "name": "SOIL",
+  "source": "synthesized"
+ },
+ "4": {
+  "file": "004_DEEP.wav",
+  "name": "DEEP",
+  "source": "synthesized"
+ },
+ "5": {
+  "file": "005_ROUND.wav",
+  "name": "ROUND",
+  "source": "synthesized"
+ },
+ "6": {
+  "file": "006_PUNCH.wav",
+  "name": "PUNCH",
+  "source": "synthesized"
+ },
+ "7": {
+  "file": "007_DUST.wav",
+  "name": "DUST",
+  "source": "synthesized"
+ },
+ "8": {
+  "file": "008_BOOK.wav",
+  "name": "BOOK",
+  "source": "CC0 recording"
+ },
+ "9": {
+  "file": "009_THUNK.wav",
+  "name": "THUNK",
+  "source": "CC0 recording"
+ },
+ "10": {
+  "file": "010_PLANK.wav",
+  "name": "PLANK",
+  "source": "CC0 recording"
+ },
+ "11": {
+  "file": "011_TUNK.wav",
+  "name": "TUNK",
+  "source": "CC0 recording"
+ },
+ "12": {
+  "file": "012_BARREL.wav",
+  "name": "BARREL",
+  "source": "synthesized"
+ },
+ "13": {
+  "file": "013_BOX.wav",
+  "name": "BOX",
+  "source": "synthesized"
+ },
+ "14": {
+  "file": "014_DOOR.wav",
+  "name": "DOOR",
+  "source": "synthesized"
+ },
+ "15": {
+  "file": "015_CUSHION.wav",
+  "name": "CUSHION",
+  "source": "synthesized"
+ },
+ "16": {
+  "file": "016_TUMBA.wav",
+  "name": "TUMBA",
+  "source": "CC0 recording"
+ },
+ "17": {
+  "file": "017_CONGA.wav",
+  "name": "CONGA",
+  "source": "CC0 recording"
+ },
+ "18": {
+  "file": "018_FRAME.wav",
+  "name": "FRAME",
+  "source": "CC0 recording"
+ },
+ "19": {
+  "file": "019_CAJON.wav",
+  "name": "CAJON",
+  "source": "CC0 recording"
+ },
+ "20": {
+  "file": "020_FINGERS.wav",
+  "name": "FINGERS",
+  "source": "CC0 recording"
+ },
+ "21": {
+  "file": "021_TWIG.wav",
+  "name": "TWIG",
+  "source": "CC0 recording"
+ },
+ "22": {
+  "file": "022_CRACK.wav",
+  "name": "CRACK",
+  "source": "CC0 recording"
+ },
+ "23": {
+  "file": "023_LID.wav",
+  "name": "LID",
+  "source": "CC0 recording"
+ },
+ "24": {
+  "file": "024_SPLINTER.wav",
+  "name": "SPLINTER",
+  "source": "synthesized"
+ },
+ "25": {
+  "file": "025_HANDS.wav",
+  "name": "HANDS",
+  "source": "synthesized"
+ },
+ "26": {
+  "file": "026_BRANCH.wav",
+  "name": "BRANCH",
+  "source": "CC0 recording"
+ },
+ "27": {
+  "file": "027_SLAP.wav",
+  "name": "SLAP",
+  "source": "CC0 recording"
+ },
+ "28": {
+  "file": "028_LEAF_CLAP.wav",
+  "name": "LEAF CLAP",
+  "source": "CC0 recording"
+ },
+ "29": {
+  "file": "029_WOOD_CLAP.wav",
+  "name": "WOOD CLAP",
+  "source": "CC0 recording"
+ },
+ "30": {
+  "file": "030_RIM_SNAP.wav",
+  "name": "RIM SNAP",
+  "source": "CC0 recording"
+ },
+ "31": {
+  "file": "031_DUST_CLAP.wav",
+  "name": "DUST CLAP",
+  "source": "CC0 recording"
+ },
+ "32": {
+  "file": "032_KNOCK.wav",
+  "name": "KNOCK",
+  "source": "CC0 recording"
+ },
+ "33": {
+  "file": "033_TOC.wav",
+  "name": "TOC",
+  "source": "CC0 recording"
+ },
+ "34": {
+  "file": "034_BLOCK.wav",
+  "name": "BLOCK",
+  "source": "CC0 recording"
+ },
+ "35": {
+  "file": "035_POST.wav",
+  "name": "POST",
+  "source": "CC0 recording"
+ },
+ "36": {
+  "file": "036_KNUCKLE.wav",
+  "name": "KNUCKLE",
+  "source": "synthesized"
+ },
+ "37": {
+  "file": "037_CLAVE.wav",
+  "name": "CLAVE",
+  "source": "synthesized"
+ },
+ "38": {
+  "file": "038_STICK.wav",
+  "name": "STICK",
+  "source": "synthesized"
+ },
+ "39": {
+  "file": "039_WALNUT.wav",
+  "name": "WALNUT",
+  "source": "synthesized"
+ },
+ "40": {
+  "file": "040_SLIT_DRUM.wav",
+  "name": "SLIT DRUM",
+  "source": "CC0 recording"
+ },
+ "41": {
+  "file": "041_WOODBLOCK.wav",
+  "name": "WOODBLOCK",
+  "source": "CC0 recording"
+ },
+ "42": {
+  "file": "042_RIM.wav",
+  "name": "RIM",
+  "source": "CC0 recording"
+ },
+ "43": {
+  "file": "043_BONGO.wav",
+  "name": "BONGO",
+  "source": "CC0 recording"
+ },
+ "44": {
+  "file": "044_PAPER.wav",
+  "name": "PAPER",
+  "source": "CC0 recording"
+ },
+ "45": {
+  "file": "045_PAGE.wav",
+  "name": "PAGE",
+  "source": "CC0 recording"
+ },
+ "46": {
+  "file": "046_PILL.wav",
+  "name": "PILL",
+  "source": "CC0 recording"
+ },
+ "47": {
+  "file": "047_CAP.wav",
+  "name": "CAP",
+  "source": "CC0 recording"
+ },
+ "48": {
+  "file": "048_LEAF.wav",
+  "name": "LEAF",
+  "source": "synthesized"
+ },
+ "49": {
+  "file": "049_CARD.wav",
+  "name": "CARD",
+  "source": "synthesized"
+ },
+ "50": {
+  "file": "050_PIN.wav",
+  "name": "PIN",
+  "source": "synthesized"
+ },
+ "51": {
+  "file": "051_FROST.wav",
+  "name": "FROST",
+  "source": "synthesized"
+ },
+ "52": {
+  "file": "052_TIN_LEAF.wav",
+  "name": "TIN LEAF",
+  "source": "CC0 recording"
+ },
+ "53": {
+  "file": "053_CABASA.wav",
+  "name": "CABASA",
+  "source": "CC0 recording"
+ },
+ "54": {
+  "file": "054_SALT.wav",
+  "name": "SALT",
+  "source": "CC0 recording"
+ },
+ "55": {
+  "file": "055_GRIT.wav",
+  "name": "GRIT",
+  "source": "CC0 recording"
+ },
+ "56": {
+  "file": "056_CLOTH.wav",
+  "name": "CLOTH",
+  "source": "CC0 recording"
+ },
+ "57": {
+  "file": "057_RUSTLE.wav",
+  "name": "RUSTLE",
+  "source": "CC0 recording"
+ },
+ "58": {
+  "file": "058_TINDER.wav",
+  "name": "TINDER",
+  "source": "CC0 recording"
+ },
+ "59": {
+  "file": "059_LINEN.wav",
+  "name": "LINEN",
+  "source": "CC0 recording"
+ },
+ "60": {
+  "file": "060_DUNE.wav",
+  "name": "DUNE",
+  "source": "synthesized"
+ },
+ "61": {
+  "file": "061_GRASS.wav",
+  "name": "GRASS",
+  "source": "synthesized"
+ },
+ "62": {
+  "file": "062_STEAM.wav",
+  "name": "STEAM",
+  "source": "synthesized"
+ },
+ "63": {
+  "file": "063_WIRE.wav",
+  "name": "WIRE",
+  "source": "CC0 recording"
+ },
+ "64": {
+  "file": "064_RATTAN.wav",
+  "name": "RATTAN",
+  "source": "CC0 recording"
+ },
+ "65": {
+  "file": "065_REEDS.wav",
+  "name": "REEDS",
+  "source": "CC0 recording"
+ },
+ "66": {
+  "file": "066_TAMBOUR.wav",
+  "name": "TAMBOUR",
+  "source": "CC0 recording"
+ },
+ "67": {
+  "file": "067_HUSK.wav",
+  "name": "HUSK",
+  "source": "CC0 recording"
+ },
+ "68": {
+  "file": "068_LEAVES.wav",
+  "name": "LEAVES",
+  "source": "CC0 recording"
+ },
+ "69": {
+  "file": "069_GRAVEL.wav",
+  "name": "GRAVEL",
+  "source": "CC0 recording"
+ },
+ "70": {
+  "file": "070_SNOW.wav",
+  "name": "SNOW",
+  "source": "CC0 recording"
+ },
+ "71": {
+  "file": "071_SAND.wav",
+  "name": "SAND",
+  "source": "CC0 recording"
+ },
+ "72": {
+  "file": "072_CARPET.wav",
+  "name": "CARPET",
+  "source": "CC0 recording"
+ },
+ "73": {
+  "file": "073_TURF.wav",
+  "name": "TURF",
+  "source": "CC0 recording"
+ },
+ "74": {
+  "file": "074_DIRT.wav",
+  "name": "DIRT",
+  "source": "CC0 recording"
+ },
+ "75": {
+  "file": "075_STONE.wav",
+  "name": "STONE",
+  "source": "CC0 recording"
+ },
+ "76": {
+  "file": "076_GROUND.wav",
+  "name": "GROUND",
+  "source": "CC0 recording"
+ },
+ "77": {
+  "file": "077_TRAIL.wav",
+  "name": "TRAIL",
+  "source": "CC0 recording"
+ },
+ "78": {
+  "file": "078_SCRAPE.wav",
+  "name": "SCRAPE",
+  "source": "CC0 recording"
+ },
+ "79": {
+  "file": "079_FOREST.wav",
+  "name": "FOREST",
+  "source": "CC0 recording"
+ },
+ "80": {
+  "file": "080_PILLS.wav",
+  "name": "PILLS",
+  "source": "CC0 recording"
+ },
+ "81": {
+  "file": "081_SCREWS.wav",
+  "name": "SCREWS",
+  "source": "CC0 recording"
+ },
+ "82": {
+  "file": "082_KEYS.wav",
+  "name": "KEYS",
+  "source": "CC0 recording"
+ },
+ "83": {
+  "file": "083_NAILS.wav",
+  "name": "NAILS",
+  "source": "CC0 recording"
+ },
+ "84": {
+  "file": "084_SEEDS.wav",
+  "name": "SEEDS",
+  "source": "synthesized"
+ },
+ "85": {
+  "file": "085_RICE.wav",
+  "name": "RICE",
+  "source": "synthesized"
+ },
+ "86": {
+  "file": "086_MATCHES.wav",
+  "name": "MATCHES",
+  "source": "synthesized"
+ },
+ "87": {
+  "file": "087_SHELLS.wav",
+  "name": "SHELLS",
+  "source": "synthesized"
+ },
+ "88": {
+  "file": "088_EGG.wav",
+  "name": "EGG",
+  "source": "CC0 recording"
+ },
+ "89": {
+  "file": "089_GOURD.wav",
+  "name": "GOURD",
+  "source": "CC0 recording"
+ },
+ "90": {
+  "file": "090_SEEDPOD.wav",
+  "name": "SEEDPOD",
+  "source": "CC0 recording"
+ },
+ "91": {
+  "file": "091_BEADS.wav",
+  "name": "BEADS",
+  "source": "CC0 recording"
+ },
+ "92": {
+  "file": "092_SPLASH.wav",
+  "name": "SPLASH",
+  "source": "CC0 recording"
+ },
+ "93": {
+  "file": "093_BUBBLE.wav",
+  "name": "BUBBLE",
+  "source": "CC0 recording"
+ },
+ "94": {
+  "file": "094_PLOP.wav",
+  "name": "PLOP",
+  "source": "CC0 recording"
+ },
+ "95": {
+  "file": "095_MUD.wav",
+  "name": "MUD",
+  "source": "CC0 recording"
+ },
+ "96": {
+  "file": "096_DROP.wav",
+  "name": "DROP",
+  "source": "synthesized"
+ },
+ "97": {
+  "file": "097_WELL.wav",
+  "name": "WELL",
+  "source": "synthesized"
+ },
+ "98": {
+  "file": "098_BLUB.wav",
+  "name": "BLUB",
+  "source": "synthesized"
+ },
+ "99": {
+  "file": "099_POP.wav",
+  "name": "POP",
+  "source": "CC0 recording"
+ },
+ "100": {
+  "file": "100_WET_CLAP.wav",
+  "name": "WET CLAP",
+  "source": "CC0 recording"
+ },
+ "101": {
+  "file": "101_PUDDLE.wav",
+  "name": "PUDDLE",
+  "source": "CC0 recording"
+ },
+ "102": {
+  "file": "102_WET_DRUM.wav",
+  "name": "WET DRUM",
+  "source": "CC0 recording"
+ },
+ "103": {
+  "file": "103_DRIP.wav",
+  "name": "DRIP",
+  "source": "CC0 recording"
+ },
+ "104": {
+  "file": "104_GLASS.wav",
+  "name": "GLASS",
+  "source": "CC0 recording"
+ },
+ "105": {
+  "file": "105_TINK.wav",
+  "name": "TINK",
+  "source": "CC0 recording"
+ },
+ "106": {
+  "file": "106_CUP.wav",
+  "name": "CUP",
+  "source": "CC0 recording"
+ },
+ "107": {
+  "file": "107_ICE.wav",
+  "name": "ICE",
+  "source": "CC0 recording"
+ },
+ "108": {
+  "file": "108_BOTTLE.wav",
+  "name": "BOTTLE",
+  "source": "synthesized"
+ },
+ "109": {
+  "file": "109_SHARD.wav",
+  "name": "SHARD",
+  "source": "synthesized"
+ },
+ "110": {
+  "file": "110_BOWL.wav",
+  "name": "BOWL",
+  "source": "CC0 recording"
+ },
+ "111": {
+  "file": "111_MARBLE.wav",
+  "name": "MARBLE",
+  "source": "CC0 recording"
+ },
+ "112": {
+  "file": "112_GLASS_RIM.wav",
+  "name": "GLASS RIM",
+  "source": "CC0 recording"
+ },
+ "113": {
+  "file": "113_TEACUP.wav",
+  "name": "TEACUP",
+  "source": "CC0 recording"
+ },
+ "114": {
+  "file": "114_ICE_CLAP.wav",
+  "name": "ICE CLAP",
+  "source": "CC0 recording"
+ },
+ "115": {
+  "file": "115_JAR.wav",
+  "name": "JAR",
+  "source": "CC0 recording"
+ },
+ "116": {
+  "file": "116_LATCH.wav",
+  "name": "LATCH",
+  "source": "CC0 recording"
+ },
+ "117": {
+  "file": "117_TIN.wav",
+  "name": "TIN",
+  "source": "CC0 recording"
+ },
+ "118": {
+  "file": "118_CLANK.wav",
+  "name": "CLANK",
+  "source": "CC0 recording"
+ },
+ "119": {
+  "file": "119_FORK.wav",
+  "name": "FORK",
+  "source": "CC0 recording"
+ },
+ "120": {
+  "file": "120_HAMMER.wav",
+  "name": "HAMMER",
+  "source": "CC0 recording"
+ },
+ "121": {
+  "file": "121_SCISSORS.wav",
+  "name": "SCISSORS",
+  "source": "CC0 recording"
+ },
+ "122": {
+  "file": "122_RAIL.wav",
+  "name": "RAIL",
+  "source": "CC0 recording"
+ },
+ "123": {
+  "file": "123_KEYRING.wav",
+  "name": "KEYRING",
+  "source": "synthesized"
+ },
+ "124": {
+  "file": "124_JINGLE.wav",
+  "name": "JINGLE",
+  "source": "CC0 recording"
+ },
+ "125": {
+  "file": "125_CHAIN.wav",
+  "name": "CHAIN",
+  "source": "CC0 recording"
+ },
+ "126": {
+  "file": "126_SPOKE.wav",
+  "name": "SPOKE",
+  "source": "CC0 recording"
+ },
+ "127": {
+  "file": "127_BUCKET.wav",
+  "name": "BUCKET",
+  "source": "CC0 recording"
+ },
+ "128": {
+  "file": "128_HARDCOVER.wav",
+  "name": "HARDCOVER",
+  "source": "CC0 recording"
+ },
+ "129": {
+  "file": "129_TRUNK.wav",
+  "name": "TRUNK",
+  "source": "CC0 recording"
+ },
+ "130": {
+  "file": "130_HAND_CLAP.wav",
+  "name": "HAND CLAP",
+  "source": "CC0 recording"
+ },
+ "131": {
+  "file": "131_BOOK_CLAP.wav",
+  "name": "BOOK CLAP",
+  "source": "CC0 recording"
+ },
+ "132": {
+  "file": "132_BARK_CLAP.wav",
+  "name": "BARK CLAP",
+  "source": "CC0 recording"
+ },
+ "133": {
+  "file": "133_DIRT_CLAP.wav",
+  "name": "DIRT CLAP",
+  "source": "CC0 recording"
+ },
+ "134": {
+  "file": "134_TWIG_CLAP.wav",
+  "name": "TWIG CLAP",
+  "source": "CC0 recording"
+ },
+ "135": {
+  "file": "135_PALM.wav",
+  "name": "PALM",
+  "source": "CC0 recording"
+ },
+ "136": {
+  "file": "136_SPLIT.wav",
+  "name": "SPLIT",
+  "source": "CC0 recording"
+ },
+ "137": {
+  "file": "137_BOARD_CLAP.wav",
+  "name": "BOARD CLAP",
+  "source": "CC0 recording"
+ },
+ "138": {
+  "file": "138_BOARD.wav",
+  "name": "BOARD",
+  "source": "CC0 recording"
+ },
+ "139": {
+  "file": "139_CRATE.wav",
+  "name": "CRATE",
+  "source": "CC0 recording"
+ },
+ "140": {
+  "file": "140_MALLET.wav",
+  "name": "MALLET",
+  "source": "CC0 recording"
+ },
+ "141": {
+  "file": "141_STUMP.wav",
+  "name": "STUMP",
+  "source": "CC0 recording"
+ },
+ "142": {
+  "file": "142_LATH.wav",
+  "name": "LATH",
+  "source": "CC0 recording"
+ },
+ "143": {
+  "file": "143_KINDLING.wav",
+  "name": "KINDLING",
+  "source": "CC0 recording"
+ },
+ "144": {
+  "file": "144_FLOORBOARD.wav",
+  "name": "FLOORBOARD",
+  "source": "CC0 recording"
+ },
+ "145": {
+  "file": "145_TOOTHPICK.wav",
+  "name": "TOOTHPICK",
+  "source": "CC0 recording"
+ },
+ "146": {
+  "file": "146_SNIP.wav",
+  "name": "SNIP",
+  "source": "CC0 recording"
+ },
+ "147": {
+  "file": "147_BRUSHWOOD.wav",
+  "name": "BRUSHWOOD",
+  "source": "CC0 recording"
+ },
+ "148": {
+  "file": "148_STRAW.wav",
+  "name": "STRAW",
+  "source": "CC0 recording"
+ },
+ "149": {
+  "file": "149_BOARDWALK.wav",
+  "name": "BOARDWALK",
+  "source": "CC0 recording"
+ },
+ "150": {
+  "file": "150_PATH.wav",
+  "name": "PATH",
+  "source": "CC0 recording"
+ },
+ "151": {
+  "file": "151_TOOLBOX.wav",
+  "name": "TOOLBOX",
+  "source": "CC0 recording"
+ }
+}
