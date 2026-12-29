@@ -2,7 +2,7 @@
 
 A foley drum machine for organic house, for the **M-VAVE FM-1**. 11 tracks (kick, thud, snap, wood, paper, cloth, motion, shake, water, glass, metal), 16 steps a bar, up to 4 bars, 152 sounds, 54 presets, 16 slots, 16 effects to play live, echo, reverb. The kicks are synthesized; everything else is foley, some of it layered with recorded hand percussion (conga, cajon, frame drum, bongo, claps, shakers). Background noise (rain, vinyl, forest, sea) is off until you press ARP. Sixteen landscapes move with the hits.
 
-**Status: not tried on an FM-1 yet.** The code passes its tests on a computer. The `.fwsc` package builds on GitHub.
+**Status: beta.** Version 0.9.1 has been installed and played on an FM-1 by its maker. Understory doesn't read other firmwares' projects and may overwrite them: back up first.
 
 ## Sounds
 
