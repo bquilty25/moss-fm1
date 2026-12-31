@@ -14,3 +14,6 @@ uint32_t plat_ms(void); uint32_t plat_buttons(void); uint32_t plat_keys(void); i
 void plat_lights(uint32_t, uint32_t, uint32_t, uint32_t, int);
 int plat_midi_in(uint32_t *, int *); void plat_midi_send(uint32_t, uint32_t);
 int plat_store_load(uint32_t, void *, uint32_t); int plat_store_save(uint32_t, const void *, uint32_t);
+/* la forza dei tasti (base/lib/touch.h), finta: il banco decide la forza con s_vel */
+void touch_on(int); int touch_is_on(void); void touch_poll(void); uint32_t touch_keys(void);
+int touch_sensed(uint32_t); uint8_t touch_vel(uint32_t); uint8_t touch_vel_contact(uint32_t);

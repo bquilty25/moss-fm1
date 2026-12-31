@@ -18,29 +18,37 @@ static const rgb_t TC[NT] = {0xE07A4Bu, 0xD99A4Eu, 0xE3BE5Au, 0xC9A779u, 0x9EBE6
 static const char *const TN[NT] = {"KICK", "THUD", "SNAP", "WOOD", "PAPER", "CLOTH", "MOTION", "SHAKE", "WATER", "GLASS", "METAL"};
 
 /* -------------------------------------------------------------- parametri --- */
-enum { F_NUM, F_SIGN, F_SEMI, F_PAN, F_TONE, F_AMB, F_DT, F_BPM, F_PCT };
+enum { F_NUM, F_SIGN, F_SEMI, F_PAN, F_TONE, F_AMB, F_DT, F_BPM, F_PCT, F_SAVE, F_CLOCK, F_CLICK, F_KEYS };
+enum { S_AUTO, S_CLKOUT, S_CLICK, S_KEYS, NOPT };   /* SETUP: valgono per tutto lo strumento, non per il progetto (global = 2) */
 typedef struct { const char *name; uint8_t global, id, fmt, inc; int16_t lo, hi; } par_t;
 static const char *const FXN[NFX] = {"REPEAT 1/8", "REPEAT 1/16", "REPEAT 1/32", "ROLL", "REVERSE", "HALF SPEED", "TAPE STOP", "LOW PASS", "HIGH PASS", "RADIO", "CRUSH", "GATE", "ECHO", "SPACE", "FLANGER", "NO KICK"};
 static const char *const FXS[NFX] = {"1/8", "1/16", "1/32", "ROLL", "REV", "HALF", "STOP", "LOW", "HIGH", "RAD", "CRSH", "GATE", "ECHO", "SPC", "FLNG", "KICK"};
-static const char *const PAGE[6] = {"SOUND", "FEEL", "SPACE", "NOISE", "TIME", "LIVE FX"};
+static const char *const PAGE[7] = {"SOUND", "FEEL", "SPACE", "NOISE", "TIME", "LIVE FX", "SETUP"};
 static const uint8_t PAGE_BTN[5] = {B_EDIT, B_ENV, B_FX, B_LFO, B_GLO};
-static const par_t PAR[6][4] = {
+static const par_t PAR[7][4] = {
     {{"PITCH", 0, P_PITCH, F_SEMI, 1, -24, 24}, {"DECAY", 0, P_DECAY, F_NUM, 2, 0, 100}, {"TONE", 0, P_TONE, F_TONE, 2, -50, 50}, {"LEVEL", 0, P_LEVEL, F_NUM, 2, 0, 100}},
     {{"START", 0, P_START, F_PCT, 2, 0, 100}, {"ATTACK", 0, P_ATTACK, F_NUM, 2, 0, 100}, {"HUMAN", 0, P_HUMAN, F_PCT, 2, 0, 100}, {"CHANCE", 0, P_CHANCE, F_PCT, 5, 0, 100}},
     {{"PAN", 0, P_PAN, F_PAN, 2, -50, 50}, {"REVERB", 0, P_REV, F_NUM, 2, 0, 100}, {"ECHO", 0, P_DLY, F_NUM, 2, 0, 100}, {"WARMTH", 0, P_DRIVE, F_NUM, 2, 0, 100}},
     {{"TYPE", 1, G_AMB, F_AMB, 1, 0, 3}, {"AMOUNT", 1, G_AMBLVL, F_NUM, 2, 0, 100}, {"TONE", 1, G_NTONE, F_NUM, 2, 0, 100}, {"PUMP", 1, G_PUMP, F_NUM, 2, 0, 100}},
     {{"SWING", 1, G_SWING, F_PCT, 2, 0, 60}, {"ECHO T", 1, G_DTIME, F_DT, 1, 0, 4}, {"REPEATS", 1, G_DFB, F_PCT, 2, 0, 90}, {"TAIL", 1, G_REVSIZE, F_NUM, 2, 0, 100}},
     {{"DEPTH", 1, G_FXD, F_NUM, 2, 0, 100}, {"SPEED", 1, G_FXS, F_NUM, 2, 0, 100}, {"COLOR", 1, G_FXC, F_NUM, 2, 0, 100}, {"MIX", 1, G_FXM, F_PCT, 2, 10, 100}},
+    {{"SAVING", 2, S_AUTO, F_SAVE, 1, 0, 1}, {"CLOCK", 2, S_CLKOUT, F_CLOCK, 1, 0, 1}, {"CLICK", 2, S_CLICK, F_CLICK, 1, 0, 2}, {"KEYS", 2, S_KEYS, F_KEYS, 1, 0, 1}},
 };
 static const char *const AMB_N[4] = {"RAIN", "VINYL", "FOREST", "SEA"};
 static const char *const DT_N[5] = {"1/16", "1/16.", "1/8", "1/8.", "1/4"};
 static const uint8_t WK[16] = PLAT_WHITE_KEYS, BK[11] = PLAT_BLACK_KEYS;
 
-typedef struct { uint32_t magic; uint8_t slot, used, rsv[2]; } settings_t;
+typedef struct { uint32_t magic; uint8_t slot, used, opt, rsv; } settings_t;   /* opt: le scelte di SETUP (opt_unpack); 0 = come esce di fabbrica */
 #define SET_MAGIC 0x3153534Du
 static settings_t set;
-static project_t undo;
-static uint8_t has_undo, dirty;
+static int8_t opt[NOPT] = {1, 0, 1, 0};         /* salva da solo; niente clock in uscita; clic quando registra; tasti a forza fissa */
+#define N_UNDO 8u
+static project_t hist[N_UNDO];                  /* hist[0..h_n): da annullare, il piu' recente in cima; poi h_redo da rifare */
+static uint8_t h_n, h_redo, dirty;
+static uint8_t work_due, set_due, hold_save;    /* il lavoro in corso e le impostazioni aspettano di essere scritti */
+static uint32_t work_t;
+static step_t clip[16];                         /* una battuta di una traccia, copiata */
+static uint8_t clip_ok;
 
 /* ---------------------------------------------------------------- stato UI --- */
 #define D_HEAD 1u
@@ -53,7 +61,9 @@ static struct {
     uint32_t keys, btn, redraw, msg_until, trig[NT], flash_t[NT], down_t[16];
     char msg[2][20];
     uint8_t cur, page, bar, follow, rec, used_combo, cine, strip, perf;
-    uint32_t anim_t, cap_until;
+    uint8_t next_slot, rec_snap, help, hold_b;  /* slot in attesa della fine della battuta (+1); registrazione gia' annullabile; scheda d'aiuto (tasto + 1) */
+    uint16_t snapd;                             /* step tenuti il cui cambio e' gia' annullabile */
+    uint32_t anim_t, cap_until, hold_t, rot_t, tap_t[4], tap_n;
     char cap[2][20];
     uint16_t held, fresh, turned, fxk, fxl;               /* step tenuti premuti; appena accesi; modificati mentre erano tenuti */
     int32_t step;
@@ -100,6 +110,19 @@ static void note_out(uint32_t t, uint32_t vel)   /* ogni colpo esce anche in MID
     plat_midi_send(0x09u | 0x99u << 8 | (36u + t) << 16 | (vel ? vel : 1u) << 24, TO_USB);
     plat_midi_send(0x08u | 0x89u << 8 | (36u + t) << 16, TO_USB);
 }
+static void rt_out(uint32_t st) { plat_midi_send(0x0Fu | st << 8, TO_USB); }      /* clock in uscita: un byte solo */
+static uint32_t read_keys(void)                 /* con la forza accesa i tasti arrivano da lib/touch */
+{
+    if (touch_is_on()) { touch_poll(); return touch_keys(); }
+    return plat_keys();
+}
+static uint32_t key_vel(uint32_t k, uint32_t def)
+{
+    uint32_t v;
+    if (!touch_is_on()) return def;
+    v = touch_sensed(k) ? touch_vel(k) : touch_vel_contact(k);
+    return v ? (v > 127u ? 127u : v) : def;
+}
 static void midi_in(void)
 {
     uint32_t pkt; int port;
@@ -130,33 +153,118 @@ static int pj_ok(const project_t *q)            /* un salvataggio rovinato non d
     return 1;
 }
 static project_t io;                            /* copia di lavoro per leggere dalla flash */
+/* Il lavoro in corso si salva da solo in OBJ_WORK, mai in uno slot: da fermi, 2,5 s dopo l'ultimo cambio (scrivere
+ * nella flash zittisce il suono per qualche millisecondo, quindi mai mentre suona). */
+static void changed(void) { work_due = 1; work_t = plat_ms(); }
+static void edited(void) { dirty = 1; changed(); }
+static void opt_unpack(void)
+{
+    uint32_t o = set.opt;
+    opt[S_AUTO] = (int8_t)!(o & 1u); opt[S_CLKOUT] = (int8_t)(o >> 1 & 1u);
+    opt[S_CLICK] = (int8_t)(((o >> 2 & 3u) + 1u) % 3u); opt[S_KEYS] = (int8_t)(o >> 4 & 1u);
+}
+static void opt_apply(void) { sq_clkout = (uint8_t)opt[S_CLKOUT]; }
+static void settings_save(void)
+{
+    set.opt = (uint8_t)(!opt[S_AUTO] | opt[S_CLKOUT] << 1 | ((uint32_t)(opt[S_CLICK] + 2) % 3u) << 2 | opt[S_KEYS] << 4);
+    plat_store_save(OBJ_SETTINGS, &set, sizeof set);
+    set_due = 0;
+}
+static void work_save(void)
+{
+    pj.rsv = dirty;                             /* alla riaccensione SAVE resta acceso se c'era lavoro non messo in uno slot */
+    plat_store_save(OBJ_WORK, &pj, sizeof pj);
+    work_due = 0;
+}
 static int slot_load(uint32_t i)
 {
     if (plat_store_load(OBJ_PJ0 + i, &io, sizeof io) != (int)sizeof io || !pj_ok(&io)) return -1;
     pj = io;
     dirty = 0;
+    changed();
     return 0;
+}
+static void load_all(void)                      /* dalla flash: impostazioni, poi il lavoro in corso o l'ultimo slot */
+{
+    preset_load(&pj, PRESET_HOME, 0);           /* prima accensione: BARE, il preset vuoto */
+    dirty = 0;
+    if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC || set.slot >= N_SLOTS) {
+        set.magic = SET_MAGIC; set.slot = 0; set.used = 0; set.opt = 0; set.rsv = 0;
+    }
+    opt_unpack();
+    opt_apply();
+    if (opt[S_AUTO] && plat_store_load(OBJ_WORK, &io, sizeof io) == (int)sizeof io && pj_ok(&io)) { pj = io; dirty = pj.rsv != 0; }
+    else if (set.used) slot_load(set.slot);
+    work_due = 0; set_due = 0; h_n = h_redo = 0;
 }
 void app_init(void)
 {
     eng_note_out = note_out;
-    preset_load(&pj, 0, 0);                     /* prima accensione: il preset vuoto */
-    if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC || set.slot >= N_SLOTS) {
-        set.magic = SET_MAGIC; set.slot = 0; set.used = 0;
-    }
-    if (set.used) slot_load(set.slot);
+    eng_rt_out = rt_out;
+    load_all();
     { uint32_t i; for (i = 0; i < NT; i++) sq_skip[i] = -1; }
 }
+int app_backup_playing(void) { return sq_play; }
+void app_backup_flush(void) { if (set_due) settings_save(); if (work_due && opt[S_AUTO]) work_save(); }
+void app_backup_hold(int on) { hold_save = (uint8_t)(on != 0); }
+void app_backup_restored(void) { load_all(); ui.redraw = 31u; }
 
 /* ---------------------------------------------------------------- azioni --- */
-static void keep_undo(void) { undo = pj; has_undo = 1; }
+static void keep_undo(void)                     /* prima di un cambio: fino a N_UNDO passi indietro, il piu' vecchio si perde */
+{
+    uint32_t i;
+    if (h_n == N_UNDO) { for (i = 1; i < N_UNDO; i++) hist[i - 1u] = hist[i]; h_n--; }
+    hist[h_n++] = pj;
+    h_redo = 0;
+}
 static void slot_say(const char *a, uint32_t i) { char t[8]; t_int((int32_t)i + 1, t); app_say(a, t); }
 static void slot_save(uint32_t i)
 {
     if (plat_store_save(OBJ_PJ0 + i, &pj, sizeof pj) != 0) { app_say("ERROR", "NOT SAVED"); return; }
     set.slot = (uint8_t)i; set.used = 1; dirty = 0;
-    plat_store_save(OBJ_SETTINGS, &set, sizeof set);
+    settings_save();
+    changed();
     slot_say("SAVED", i);
+}
+static void slot_open(uint32_t i)               /* carica uno slot; quello che c'era resta annullabile */
+{
+    ui.next_slot = 0;
+    if (plat_store_load(OBJ_PJ0 + i, &io, sizeof io) != (int)sizeof io || !pj_ok(&io)) { slot_say("EMPTY", i); return; }
+    keep_undo();
+    pj = io;
+    dirty = 0;
+    changed();
+    set.slot = (uint8_t)i;
+    if (ui.bar >= (uint32_t)pj.g[G_BARS]) ui.bar = 0;
+    slot_say("LOADED", i);
+    ui.redraw = 31u;
+}
+static void undo_step(int redo)
+{
+    if (redo ? !h_redo : !h_n) { app_say(redo ? "REDO" : "UNDO", "NOTHING LEFT"); return; }
+    io = pj;
+    if (redo) { pj = hist[h_n]; hist[h_n++] = io; h_redo--; }
+    else { pj = hist[--h_n]; hist[h_n] = io; h_redo++; }
+    edited();
+    if (ui.bar >= (uint32_t)pj.g[G_BARS]) ui.bar = 0;
+    app_say(redo ? "REDONE" : "UNDONE", "");
+    ui.redraw = 31u;
+}
+static void tap_tempo(uint32_t now)             /* SEL + SEQ a tempo: la media degli ultimi quattro colpi */
+{
+    uint32_t k, d;
+    char t[8];
+    if (ui.tap_n && now - ui.tap_t[(ui.tap_n - 1u) & 3u] > 2000u) ui.tap_n = 0;
+    ui.tap_t[ui.tap_n++ & 3u] = now;
+    if (ui.tap_n < 2u) { app_say("TAP", "TEMPO"); return; }
+    k = ui.tap_n < 4u ? ui.tap_n : 4u;
+    d = (now - ui.tap_t[(ui.tap_n - k) & 3u]) / (k - 1u);
+    if (!d) return;
+    pj.g[G_TEMPO] = (int16_t)clamp((int32_t)((60000u + d / 2u) / d), 60, 180);
+    edited();
+    t_int(pj.g[G_TEMPO], t);
+    app_say("TAP", t);
+    ui.redraw |= 1u | 16u;
 }
 /* effetti dal vivo: fxk quelli tenuti sui tasti, fxl quelli bloccati (SEL + tasto) */
 static void fx_set(void)
@@ -178,14 +286,16 @@ static void fx_key(uint32_t i, int down, int lock)
 }
 static void preset_turn(int32_t e, int sounds_only)
 {
-    int32_t i = (pj.g[G_PRESET] + e) % (int32_t)N_PRESETS;
-    if (i < 0) i += (int32_t)N_PRESETS;
-    if (dirty || !has_undo) keep_undo();         /* il lavoro non salvato resta: SEL + HOME */
+    int32_t pos = ((int32_t)preset_pos((uint32_t)pj.g[G_PRESET]) + e) % (int32_t)N_PRESETS, i;   /* la manopola scorre la lista, non gli indici */
+    if (pos < 0) pos += (int32_t)N_PRESETS;
+    i = (int32_t)preset_at((uint32_t)pos);
+    if (dirty || !h_n) keep_undo();             /* il lavoro non salvato resta: SEL + HOME */
     preset_load(&pj, (uint32_t)i, sounds_only);
-    dirty = (uint8_t)sounds_only;
+    dirty = 0;
+    if (sounds_only) edited(); else changed();
     if (ui.bar >= bars()) ui.bar = 0;
     {
-        char t[20]; t_int(i + 1, t); t_cat(t, " "); t_cat(t, PRESETS[i].name);
+        char t[20]; t_int(pos + 1, t); t_cat(t, " "); t_cat(t, PRESETS[i].name);
         app_say(sounds_only ? "SOUNDS" : "PRESET", t);
     }
     ui.redraw = D_ALL;
@@ -196,39 +306,74 @@ static void rec_hit(uint32_t t, uint32_t vel, int32_t semi)     /* registra allo
     step_t *s;
     if (!ui.rec || !sq_play || st < 0) return;
     if (!sq_ext && sq_next < 0.5f * sq_len) { st = st + 1 >= n ? 0 : st + 1; sq_skip[t] = st; }
+    if (!ui.rec_snap) { keep_undo(); ui.rec_snap = 1; }     /* una ripresa intera si annulla in un colpo */
     s = &pj.s[t][st];
     s->vel = (uint8_t)vel; s->pitch = (int8_t)semi; s->pr = 0;
-    dirty = 1;
+    edited();
     ui.redraw |= D_STEPS | D_LANES;
 }
 static void track_rotate(int32_t d)
 {
     int32_t n = (int32_t)bars() * 16, k;
-    step_t *s = pj.s[ui.cur], x = d > 0 ? s[n - 1] : s[0];
+    step_t *s = pj.s[ui.cur], x;
+    if (plat_ms() - ui.rot_t > 1500u || !ui.rot_t) keep_undo();     /* piu' spostamenti di fila: un solo passo indietro */
+    ui.rot_t = plat_ms() ? plat_ms() : 1u;
+    x = d > 0 ? s[n - 1] : s[0];
     if (d > 0) { for (k = n - 1; k > 0; k--) s[k] = s[k - 1]; s[0] = x; }
     else { for (k = 0; k < n - 1; k++) s[k] = s[k + 1]; s[n - 1] = x; }
-    dirty = 1;
+    edited();
     app_say("SHIFT", d > 0 ? "RIGHT" : "LEFT");
+    ui.redraw |= D_STEPS | D_LANES;
+}
+static void bar_copy(void)                      /* SEL + OCT-: la battuta che si vede, della traccia scelta */
+{
+    uint32_t k;
+    for (k = 0; k < 16u; k++) clip[k] = pj.s[ui.cur][ui.bar * 16u + k];
+    clip_ok = 1;
+    app_say("COPIED", TN[ui.cur]);
+}
+static void bar_paste(void)                     /* SEL + OCT+: su qualunque traccia e battuta */
+{
+    uint32_t k;
+    if (!clip_ok) { app_say("PASTE", "NOTHING COPIED"); return; }
+    keep_undo();
+    for (k = 0; k < 16u; k++) pj.s[ui.cur][ui.bar * 16u + k] = clip[k];
+    edited();
+    app_say("PASTED", TN[ui.cur]);
     ui.redraw |= D_STEPS | D_LANES;
 }
 static void bars_set(uint32_t b)                /* allungando, le battute nuove copiano quelle che c'erano */
 {
     uint32_t o = bars(), t, k;
     char x[4];
+    if (b != o) keep_undo();
     if (b > o) for (t = 0; t < NT; t++) for (k = o * 16u; k < b * 16u; k++) pj.s[t][k] = pj.s[t][k % (o * 16u)];
     pj.g[G_BARS] = (int16_t)b;
     if (ui.bar >= b) ui.bar = 0;
-    dirty = 1;
+    edited();
     t_int((int32_t)b, x);
     app_say("BARS", x);
     ui.redraw = D_ALL;
 }
 static void cine_caption(uint32_t k);
-static int32_t par_get(const par_t *a) { return a->global ? pj.g[a->id] : pj.p[ui.cur][a->id]; }
+static int32_t par_get(const par_t *a) { return a->global == 2u ? opt[a->id] : a->global ? pj.g[a->id] : pj.p[ui.cur][a->id]; }
 static void knob_turn(uint32_t k, int32_t e)
 {
     uint32_t i;
-    dirty = 1;
+    if (!ui.held && ui.page == 6u) {            /* SETUP: scelte dello strumento, scritte nelle impostazioni */
+        const par_t *a = &PAR[6][k];
+        int32_t v = clamp(opt[a->id] + (e > 0 ? 1 : -1), a->lo, a->hi);
+        if (v == opt[a->id]) return;
+        opt[a->id] = (int8_t)v;
+        opt_apply();
+        set_due = 1; work_t = plat_ms();
+        if (a->id == S_AUTO && v) work_due = 1;
+        ui.redraw |= D_KNOBS;
+        return;
+    }
+    if (ui.held && !(ui.snapd & ui.held)) keep_undo();
+    ui.snapd |= ui.held;
+    edited();
     if (ui.held) {                  /* uno o piu' step tenuti: le manopole cambiano quelli */
         for (i = 0; i < 16u; i++) {
             step_t *s = &pj.s[ui.cur][ui.bar * 16u + i];
@@ -258,24 +403,39 @@ static void select_track(uint32_t t) { ui.cur = (uint8_t)t; ui.redraw |= D_CARD 
 /* --------------------------------------------------------------- ingressi --- */
 static void input(void)
 {
-    uint32_t keys = plat_keys(), btn = plat_buttons(), kd = keys & ~ui.keys, ku = ~keys & ui.keys;
+    uint32_t keys = read_keys(), btn = plat_buttons(), kd = keys & ~ui.keys, ku = ~keys & ui.keys;
     uint32_t bd = btn & ~ui.btn, bu = ~btn & ui.btn, i, now = plat_ms();
-    int sel = (int)(btn >> B_SEL & 1u), sav = (int)(btn >> B_SAVE & 1u), seq = (int)(btn >> B_SEQ & 1u);
+    int sel = (int)(btn >> B_SEL & 1u), sav = (int)(btn >> B_SAVE & 1u), seq = (int)(btn >> B_SEQ & 1u), act = kd != 0u;
     int32_t e;
     if ((btn ^ ui.btn) >> B_FX & 1u) ui.redraw |= D_STEPS;
+    if ((int)opt[S_KEYS] != touch_is_on() && !keys && !ui.keys) touch_on(opt[S_KEYS]);    /* i tasti cambiano mano solo se nessuno e' premuto */
     ui.keys = keys; ui.btn = btn;
     if (bd >> B_SAVE & 1u || bd >> B_SEQ & 1u || bd >> B_FX & 1u) ui.used_combo = 0;
-    for (i = 0; i < NT; i++) {                  /* tasti neri: suona e sceglie; con SEL silenzia */
+    for (i = 0; i < NB; i++) if (bd >> i & 1u) {            /* scheda d'aiuto: un tasto tenuto un secondo, senza fare altro */
+        if (ui.help) { ui.help = 0; ui.redraw |= D_KNOBS; }
+        ui.hold_b = (uint8_t)i; ui.hold_t = btn & ~(1u << i) ? 0u : now ? now : 1u;    /* con un altro tasto giu' e' una combinazione */
+    }
+    if (ui.hold_t && !(btn >> ui.hold_b & 1u)) { ui.hold_t = 0; if (ui.help) { ui.help = 0; ui.redraw |= D_KNOBS; } }
+    for (i = 0; i < NT; i++) {                  /* tasti neri: suona e sceglie; con SEL silenzia, con SEQ mette in solo */
+        uint32_t v;
         if (!(kd >> BK[i] & 1u)) continue;
         if (sel) {
-            pj.p[i][P_MUTE] ^= 1; dirty = 1;
+            pj.p[i][P_MUTE] ^= 1; edited();
             app_say(TN[i], pj.p[i][P_MUTE] ? "MUTED" : "ON");
             ui.redraw |= D_LANES | D_CARD;
             continue;
         }
+        if (seq) {
+            ui.used_combo = 1;
+            sq_solo ^= (uint16_t)(1u << i);
+            app_say(TN[i], sq_solo >> i & 1u ? "SOLO" : "SOLO OFF");
+            ui.redraw |= D_LANES | D_CARD;
+            continue;
+        }
+        v = key_vel(BK[i], 104);
         select_track(i);
-        eng_hit(i, 104, 0);
-        rec_hit(i, 104, 0);
+        eng_hit(i, v, 0);
+        rec_hit(i, v, 0);
     }
     for (i = 0; i < 16u; i++) {                 /* tasti bianchi: i 16 step */
         uint32_t bit = 1u << i;
@@ -285,48 +445,58 @@ static void input(void)
             if (btn >> B_FX & 1u) { ui.used_combo = 1; fx_key(i, 1, 0); continue; }      /* FX tenuto: effetti al volo */
             if (ui.perf && !sav && !seq) { fx_key(i, 1, sel); continue; }
             if (sav) { ui.used_combo = 1; slot_save(i); continue; }
-            if (sel) {
-                keep_undo();
-                if (slot_load(i) == 0) { set.slot = (uint8_t)i; if (ui.bar >= bars()) ui.bar = 0; slot_say("LOADED", i); ui.redraw = D_ALL; }
-                else slot_say("EMPTY", i);
+            if (sel) {                          /* mentre suona lo slot aspetta la fine della battuta; lo stesso tasto di nuovo: subito */
+                if (!sq_play || sq_step < 0 || ui.next_slot == i + 1u) slot_open(i);
+                else if (plat_store_load(OBJ_PJ0 + i, &io, sizeof io) != (int)sizeof io || !pj_ok(&io)) slot_say("EMPTY", i);
+                else { ui.next_slot = (uint8_t)(i + 1u); slot_say("NEXT", i); }
                 continue;
             }
             if (seq) { ui.used_combo = 1; if (i < 4u) bars_set(i + 1u); continue; }
-            ui.held |= (uint16_t)bit; ui.turned &= (uint16_t)~bit; ui.fresh &= (uint16_t)~bit;
+            ui.held |= (uint16_t)bit; ui.turned &= (uint16_t)~bit; ui.fresh &= (uint16_t)~bit; ui.snapd &= (uint16_t)~bit;
             ui.down_t[i] = now;
-            if (!s->vel) { s->vel = 100; s->pr = 0; s->pitch = 0; ui.fresh |= (uint16_t)bit; dirty = 1; if (!sq_play) eng_hit(ui.cur, 100, 0); }
+            if (!s->vel) {
+                keep_undo(); ui.snapd |= (uint16_t)bit;
+                s->vel = (uint8_t)key_vel(WK[i], 100); s->pr = 0; s->pitch = 0; ui.fresh |= (uint16_t)bit; edited();
+                if (!sq_play) eng_hit(ui.cur, s->vel, 0);
+            }
             ui.redraw |= D_STEPS | D_LANES | D_KNOBS;
         } else if ((ku >> WK[i] & 1u) && (ui.held & bit)) {
-            if (!(ui.fresh & bit) && !(ui.turned & bit) && now - ui.down_t[i] < 500u) { s->vel = 0; dirty = 1; }
+            if (!(ui.fresh & bit) && !(ui.turned & bit) && now - ui.down_t[i] < 500u) { if (!(ui.snapd & bit)) keep_undo(); s->vel = 0; edited(); }
             ui.held &= (uint16_t)~bit;
             ui.redraw |= D_STEPS | D_LANES | D_KNOBS;
         }
     }
     for (i = 0; i < 5u; i++)
-        if (i != 2u && bd >> PAGE_BTN[i] & 1u) { ui.page = (uint8_t)i; ui.redraw |= D_KNOBS; }
+        if (i != 2u && bd >> PAGE_BTN[i] & 1u) { ui.page = (uint8_t)(i == 4u && ui.page == 4u ? 6u : i); ui.redraw |= D_KNOBS; }   /* GLO due volte: SETUP */
     if (bu >> B_FX & 1u && !ui.used_combo) {    /* FX: la pagina SPACE; di nuovo, i tasti bianchi diventano 16 effetti; di nuovo, tornano step */
         if (ui.perf) { ui.perf = 0; ui.fxk = ui.fxl = 0; fx_set(); ui.page = 2; app_say("KEYS:", "STEPS"); }
         else if (ui.page == 2u) { ui.perf = 1; ui.page = 5; ui.held = 0; app_say("KEYS:", "LIVE FX"); }
         else ui.page = 2;
         ui.redraw |= D_KNOBS | D_STEPS;
     }
-    if (bd >> B_PLAY & 1u) { if (sq_play) want_stop = 1; else want_play = 1; ui.redraw |= D_HEAD | D_STEPS; }
+    if (bd >> B_PLAY & 1u) {
+        if (sel) undo_step(1);                  /* SEL + PLAY: rifa' */
+        else if (sq_play) want_stop = 1;
+        else if (ui.rec && opt[S_CLICK]) { want_play = 2; app_say("COUNT", "IN"); }    /* registrando col clic: una battuta di conteggio */
+        else want_play = 1;
+        ui.redraw |= D_HEAD | D_STEPS;
+    }
     if (bd >> B_REC & 1u) {
         if (sel) {
             keep_undo();
             for (i = 0; i < NS; i++) { pj.s[ui.cur][i].vel = 0; pj.s[ui.cur][i].pr = 0; pj.s[ui.cur][i].pitch = 0; }
-            dirty = 1; app_say("CLEARED", TN[ui.cur]); ui.redraw |= D_STEPS | D_LANES;
-        } else { ui.rec ^= 1u; app_say("RECORD", ui.rec ? "ON" : "OFF"); }
+            edited(); app_say("CLEARED", TN[ui.cur]); ui.redraw |= D_STEPS | D_LANES;
+        } else { ui.rec ^= 1u; ui.rec_snap = 0; app_say("RECORD", ui.rec ? "ON" : "OFF"); }
     }
+    if (bd >> B_SEQ & 1u && sel) { ui.used_combo = 1; tap_tempo(now); }
     if (bd >> B_ARP & 1u) {                     /* ARP: il rumore di fondo, acceso o spento; acceso apre la sua pagina */
         pj.g[G_NOISE] ^= 1;
         if (pj.g[G_NOISE]) { ui.page = 3; app_say("NOISE", AMB_N[pj.g[G_AMB] & 3]); } else app_say("NOISE", "OFF");
         ui.redraw |= D_KNOBS;
     }
     if (bd >> B_HOME & 1u) {
-        if (sel) {
-            if (has_undo) { io = pj; pj = undo; undo = io; dirty = 1; if (ui.bar >= bars()) ui.bar = 0; app_say("UNDONE", ""); ui.redraw = D_ALL; }
-        } else if (ui.cine) { ui.cine = 0; ui.redraw = D_ALL; }
+        if (sel) undo_step(0);                  /* SEL + HOME: un passo indietro */
+        else if (ui.cine) { ui.cine = 0; ui.redraw = D_ALL; }
         else if (ui.page || !ui.follow || ui.perf) { ui.perf = 0; ui.fxk = ui.fxl = 0; fx_set(); ui.page = 0; ui.follow = 1; app_say("FOLLOW", "PLAYHEAD"); ui.redraw = D_ALL; }
         else { ui.cine = 1; ui.strip = 0; ui.cap_until = 0; app_say("CINEMA", "HOME: BACK"); ui.redraw = D_ALL; }   /* HOME da HOME: la scena a tutto schermo */
     }
@@ -334,17 +504,24 @@ static void input(void)
     if (bu >> B_SAVE & 1u && !ui.used_combo) slot_save(set.slot);
     if ((bd >> B_OCTDN | bd >> B_OCTUP) & 1u) {
         int32_t d = bd >> B_OCTUP & 1u ? 1 : -1;
-        track_rotate(d);
+        if (!sel) track_rotate(d);
+        else if (d < 0) bar_copy();             /* SEL + OCT-: copia la battuta; SEL + OCT+: la incolla */
+        else bar_paste();
     }
-    if ((e = plat_enc(EN_PRESET)) != 0) preset_turn(e, sel);
+    if ((e = plat_enc(EN_PRESET)) != 0) { act = 1; ui.next_slot = 0; preset_turn(e, sel); }
     if ((e = plat_enc(EN_ALGO)) != 0) {         /* il suono della traccia: tutti, a partire dalla sua famiglia */
+        act = 1;
         pj.p[ui.cur][P_SOUND] = (int8_t)snd_turn((uint8_t)pj.p[ui.cur][P_SOUND], e);
-        dirty = 1;
+        edited();
         if (!sq_play) eng_hit(ui.cur, 104, 0);
         ui.redraw |= D_CARD | D_HEAD;
     }
-    if ((e = plat_enc(EN_SELECT)) != 0) { pj.g[G_TEMPO] = (int16_t)clamp(pj.g[G_TEMPO] + e, 60, 180); dirty = 1; ui.redraw |= D_HEAD | D_KNOBS; }
-    for (i = 0; i < 4u; i++) if ((e = plat_enc((int)(EN_K1 + i))) != 0) knob_turn(i, e);
+    if ((e = plat_enc(EN_SELECT)) != 0) { act = 1; pj.g[G_TEMPO] = (int16_t)clamp(pj.g[G_TEMPO] + e, 60, 180); edited(); ui.redraw |= D_HEAD | D_KNOBS; }
+    for (i = 0; i < 4u; i++) if ((e = plat_enc((int)(EN_K1 + i))) != 0) { act = 1; knob_turn(i, e); }
+    if (act) { ui.hold_t = 0; if (ui.help) { ui.help = 0; ui.redraw |= D_KNOBS; } }
+    else if (ui.hold_t && !ui.help && !ui.cine && now - ui.hold_t >= 1000u) {       /* un secondo fermo sul tasto: la sua scheda */
+        ui.help = (uint8_t)(ui.hold_b + 1u); ui.used_combo = 1; ui.redraw |= D_KNOBS;
+    }
 }
 void app_input_only(void) { input(); }
 
@@ -365,7 +542,7 @@ static void leds(void)
         if ((i == ui.cur) != fl) k |= 1u << BK[i];
         else if (!pj.p[i][P_MUTE]) dk |= 1u << BK[i];
     }
-    b |= 1u << (ui.page < 5u ? PAGE_BTN[ui.page] : B_FX);
+    b |= 1u << (ui.page < 5u ? PAGE_BTN[ui.page] : ui.page == 6u ? B_GLO : B_FX);
     if (pj.g[G_NOISE]) b |= 1u << B_ARP;
     if (ui.rec) b |= 1u << B_REC;
     if (dirty) b |= 1u << B_SAVE;
@@ -479,7 +656,7 @@ static void draw_lanes(void)                    /* 162..187: tutte le tracce in 
     uint32_t t, i;
     d_begin(26, K_BG);
     for (t = 0; t < NT; t++) {
-        rgb_t c = pj.p[t][P_MUTE] ? K_DIM : t == ui.cur ? TC[t] : d_mix(K_BG, TC[t], 170);
+        rgb_t c = pj.p[t][P_MUTE] || (sq_solo && !(sq_solo >> t & 1u)) ? K_DIM : t == ui.cur ? TC[t] : d_mix(K_BG, TC[t], 170);
         for (i = 0; i < 16u; i++) {
             int32_t x = 5 + 14 * (int32_t)i + 2 * (int32_t)(i / 4u);
             uint32_t v = pj.s[t][ui.bar * 16u + i].vel;
@@ -489,6 +666,23 @@ static void draw_lanes(void)                    /* 162..187: tutte le tracce in 
     d_end(163);
 }
 static int32_t d_len(const char *s) { int32_t n = 0; while (s[n]) n++; return n; }
+/* Le schede d'aiuto, nell'ordine dei tasti (plat.h B_*): il nome, cosa fa da solo, cosa fa in combinazione */
+static const char *const HELP[NB][3] = {
+    [B_FX] = {"FX", "Space page. Again: keys play 16 effects", "Hold + white key: one effect while held"},
+    [B_SEL] = {"SEL +", "Black mute. White load. REC clear track", "HOME undo. PLAY redo. SEQ tap. OCT copy"},
+    [B_ENV] = {"ENV", "Feel page: start, attack, human, chance", "K1 to K4 change the selected track"},
+    [B_LFO] = {"LFO", "Noise page: type, amount, tone, pump", "ARP turns the background noise on and off"},
+    [B_EDIT] = {"EDIT", "Sound page: pitch, decay, tone, level", "ALGO picks the sound of the track"},
+    [B_GLO] = {"GLO", "Time page: swing, echo time, repeats, tail", "Again: setup (saving, clock, click, keys)"},
+    [B_HOME] = {"HOME", "Back to the first page. Again: cinema", "SEL + HOME: undo, up to 8 steps back"},
+    [B_SAVE] = {"SAVE", "Save to the current slot", "Hold + white key: save to slot 1 to 16"},
+    [B_ARP] = {"ARP", "Background noise on or off", "On: K1 to K4 set type, amount, tone, pump"},
+    [B_SEQ] = {"SEQ", "Next bar. Hold + white 1 to 4: bars", "Hold + black: solo. SEL + SEQ: tap tempo"},
+    [B_PLAY] = {"PLAY", "Start and stop", "SEL + PLAY: redo"},
+    [B_REC] = {"REC", "Record the keys you play, with a click", "SEL + REC: clear the selected track"},
+    [B_OCTDN] = {"OCT -", "Shift the pattern one step left", "SEL + OCT-: copy this bar of the track"},
+    [B_OCTUP] = {"OCT +", "Shift the pattern one step right", "SEL + OCT+: paste the copied bar here"},
+};
 static void par_text(const par_t *a, int32_t v, char *t)
 {
     t[0] = 0;
@@ -499,6 +693,10 @@ static void par_text(const par_t *a, int32_t v, char *t)
     case F_TONE: if (!v) { t_cat(t, "FULL"); return; } t_cat(t, v < 0 ? "DARK " : "THIN "); { char b[8]; t_int(v < 0 ? -v : v, b); t_cat(t, b); } return;
     case F_PAN: if (!v) { t_cat(t, "CENTER"); return; } t_cat(t, v < 0 ? "L " : "R "); { char b[8]; t_int(v < 0 ? -v : v, b); t_cat(t, b); } return;
     case F_PCT: t_int(v, t); t_cat(t, "%"); return;
+    case F_SAVE: t_cat(t, v ? "AUTO" : "HAND"); return;
+    case F_CLOCK: t_cat(t, v ? "OUT" : "OFF"); return;
+    case F_CLICK: t_cat(t, v == 2 ? "ON" : v ? "REC" : "OFF"); return;
+    case F_KEYS: t_cat(t, v ? "TOUCH" : "FIXED"); return;
     default: t_int(v, t);
     }
 }
@@ -508,6 +706,15 @@ static void draw_knobs(void)                    /* 189..239: pagina e quattro va
     int32_t x = 6;
     rgb_t c = TC[ui.cur];
     d_begin(51, K_BG);
+    if (ui.help) {                              /* la scheda del tasto tenuto: nome e due righe */
+        const char *const *h = HELP[(ui.help - 1u) % NB];
+        title(6, 0, &F_S, h[0], scene_now()->light, 2);
+        d_rect(6, 15, 228, 1, K_LINE);
+        d_text(6, 19, &F_S, h[1], K_TEXT);
+        d_text(6, 34, &F_S, h[2], K_GREY);
+        d_end(189);
+        return;
+    }
     if (ui.held) {
         static const char *const N[4] = {"FORCE", "CHANCE", "REPEAT", "PITCH"};
         const step_t *s;
@@ -533,6 +740,7 @@ static void draw_knobs(void)                    /* 189..239: pagina e quattro va
         return;
     }
     if (ui.page == 5u) { title(6, 0, &F_S, "LIVE FX", K_TEXT, 1); d_right(234, 0, &F_S, "FX: BACK TO STEPS", K_DIM); }
+    else if (ui.page == 6u) { title(6, 0, &F_S, "SETUP", K_TEXT, 1); d_right(234, 0, &F_S, "GLO: BACK TO TIME", K_DIM); }
     else for (i = 0; i < 5u; i++) x = title(x, 0, &F_S, PAGE[i], i == ui.page ? K_TEXT : K_DIM, 1) + 10;
     for (i = 0; i < 4u; i++) {
         const par_t *a = &PAR[ui.page][i];
@@ -636,14 +844,27 @@ void app_frame(void)
     for (i = 0; i < NT; i++) if (trig_n[i] != ui.trig[i]) { ui.trig[i] = trig_n[i]; ui.flash_t[i] = now ? now : 1u; }
     lit = ui.flash_t[ui.cur] && now - ui.flash_t[ui.cur] < 90u;
     if (lit != was_lit) { was_lit = (uint8_t)lit; ui.redraw |= D_CARD; }
-    if (sq_play != was_play) { was_play = sq_play; ui.redraw |= D_HEAD | D_STEPS; }
+    sq_click = (uint8_t)(opt[S_CLICK] == 2 || (opt[S_CLICK] == 1 && ui.rec));
+    if (sq_play != was_play) {
+        was_play = sq_play; ui.rec_snap = 0; ui.redraw |= D_HEAD | D_STEPS;
+        if (!sq_play) { work_t = now; if (ui.next_slot) slot_open(ui.next_slot - 1u); }        /* fermato: lo slot in attesa arriva subito */
+    }
     st = sq_play ? sq_step : -1;
     if (st != ui.step) {
+        if (ui.next_slot && st >= 0 && (st & 15) == 15) {       /* ultimo sedicesimo: lo slot in attesa entra dalla sua prima battuta */
+            slot_open(ui.next_slot - 1u);
+            sq_step = -1; st = -1;
+        }
         ui.step = st;
         if (ui.follow && st >= 0 && !ui.held && ui.bar != (uint32_t)st / 16u) { ui.bar = (uint8_t)(st / 16); ui.redraw |= D_HEAD | D_LANES; }
         ui.redraw |= D_STEPS;
     }
     if (ui.msg_until && now >= ui.msg_until) { ui.msg_until = 0; ui.redraw |= D_HEAD; }
+    if ((work_due || set_due) && !hold_save && !sq_play && !ui.held && now - work_t >= 2500u) {    /* da fermi, a mani ferme */
+        if (set_due) settings_save();
+        if (work_due && opt[S_AUTO]) work_save();
+        work_due = 0;
+    }
     leds();
     if (!ui.cine && now - ui.anim_t >= (sq_play ? 66u : 120u)) { ui.anim_t = now; ui.redraw |= D_CARD; }   /* la scena si muove: 15 fotogrammi al secondo */
     r = ui.redraw; ui.redraw = 0;

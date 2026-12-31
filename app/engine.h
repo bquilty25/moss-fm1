@@ -112,7 +112,19 @@ static float sq_next, sq_len = 5512.5f;         /* campioni al prossimo step; du
 static uint32_t sq_clk;
 static volatile int32_t sq_skip[NT];            /* step appena registrato: non suonarlo due volte (-1 nessuno) */
 static volatile uint32_t live_q[16], live_w, live_r;  /* colpi dai tasti: traccia | vel << 8 | (semi + 64) << 16 */
-static volatile uint8_t want_play, want_stop;
+static volatile uint8_t want_play, want_stop;   /* want_play 2: con una battuta di conteggio */
+static volatile uint16_t sq_solo;               /* tracce in solo (bit t): se ce n'e' una, suonano solo quelle */
+static volatile uint8_t sq_click, sq_clkout;    /* il clic su ogni quarto; il clock MIDI in uscita */
+static volatile uint32_t sq_cnt;                /* step di conteggio che mancano prima di partire */
+static void (*eng_rt_out)(uint32_t st);         /* MIDI tempo reale in uscita: FA avvio, F8 clock, FC stop */
+static float ck_env, ck_ph, ck_inc, mc_next;
+static int32_t ck_wait;
+static uint8_t mc_run;
+static void click(float at, int strong)         /* un colpetto di sinusoide: piu' acuto sul primo quarto */
+{
+    ck_env = strong ? 0.5f : 0.32f; ck_inc = strong ? 0.04f : 0.027f; ck_ph = 0.0f;
+    ck_wait = at > 0.0f ? (int32_t)at : 0;
+}
 
 static void sched(int32_t step, float at)
 {
@@ -121,7 +133,7 @@ static void sched(int32_t step, float at)
         const step_t *s = &pj.s[t][step];
         const int8_t *p = pj.p[t];
         float off = at, vel;
-        if (!s->vel || p[P_MUTE]) continue;
+        if (!s->vel || p[P_MUTE] || (sq_solo && !(sq_solo >> t & 1u))) continue;
         if (sq_skip[t] == step) { sq_skip[t] = -1; continue; }
         if ((s->pr & 15u) && (e_rnd() >> 8) % 8u >= (s->pr & 15u)) continue;
         if (p[P_CHANCE] < 100 && (int32_t)((e_rnd() >> 8) % 100u) >= p[P_CHANCE]) continue;
@@ -149,6 +161,8 @@ static void sq_advance(float at)
 {
     int32_t n = pj.g[G_BARS] * 16;
     sq_step = sq_step + 1 >= n ? 0 : sq_step + 1;
+    if (sq_click && !(sq_step & 3)) click(at, !(sq_step & 15));
+    if (sq_clkout && !sq_ext && !mc_run) { mc_run = 1; mc_next = at; if (eng_rt_out) eng_rt_out(0xFAu); }
     sched(sq_step, at);
 }
 
@@ -157,7 +171,8 @@ static void eng_transport(int play)             /* nell'interrupt audio */
     uint32_t i;
     for (i = 0; i < NPEND; i++) pend[i].on = 0;
     for (i = 0; i < NT; i++) sq_skip[i] = -1;
-    sq_step = -1; sq_next = 0.0f; sq_clk = 0;
+    sq_step = -1; sq_next = 0.0f; sq_clk = 0; sq_cnt = 0;
+    if (mc_run) { mc_run = 0; if (eng_rt_out) eng_rt_out(0xFCu); }
     sq_play = (uint8_t)play;
 }
 static void eng_clock(uint32_t st)              /* MIDI: FA avvio, FB ripresa, FC stop, F8 clock */
@@ -411,15 +426,24 @@ static void eng_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     float pumpk = 0.01f * (float)pj.g[G_PUMP], gain = (float)master_q12 / 4096.0f * 8300000.0f;
     float dt, gate0, thr, dfb = 0.0085f * (float)pj.g[G_DFB], rfb = 0.70f + 0.0027f * (float)pj.g[G_REVSIZE], dkc;
     if (want_stop) { want_stop = 0; sq_ext = 0; eng_transport(0); }
-    if (want_play) { want_play = 0; sq_ext = 0; eng_transport(1); }
+    if (want_play) { uint32_t c = want_play == 2u ? 16u : 0u; want_play = 0; sq_ext = 0; eng_transport(1); sq_cnt = c; }
     sq_len = ESR * 15.0f / (float)(pj.g[G_TEMPO] < 40 ? 40 : pj.g[G_TEMPO]);
     fx_block(n);
     dt = e_min(sq_len * DT[pj.g[G_DTIME] % 5], (float)DL_N - 2.0f);  /* mezza frequenza: uno step = sq_len / 2 */
     e_dt = dt;
     gate0 = sq_next;
     if (sq_play && !sq_ext) {
-        while (sq_next < (float)n) { sq_advance(sq_next); sq_next += sq_len; }
+        while (sq_next < (float)n) {
+            if (sq_cnt) { if (!(sq_cnt & 3u)) click(sq_next, sq_cnt == 16u); sq_cnt--; }       /* conteggio: quattro clic, poi si parte */
+            else sq_advance(sq_next);
+            sq_next += sq_len;
+        }
         sq_next -= (float)n;
+    }
+    if (mc_run && !sq_clkout) { mc_run = 0; if (eng_rt_out) eng_rt_out(0xFCu); }
+    if (mc_run) {                               /* 24 clock per quarto: sei per step */
+        while (mc_next < (float)n) { if (eng_rt_out) eng_rt_out(0xF8u); mc_next += sq_len / 6.0f; }
+        mc_next -= (float)n;
     }
     while (live_r != live_w) {
         uint32_t q = live_q[live_r & 15u];
@@ -475,6 +499,15 @@ static void eng_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         float x, y, k = 1.0f - 0.92f * pumpk * e_dk[i];
         if (!(i & 1u)) { pl = nl; pr = nr; ambience(&nl, &nr); x = 0.5f * (pl + nl); y = 0.5f * (pr + nr); } else { x = nl; y = nr; }
         x = e_sat(e_l[i] * 1.05f) + x * k; y = e_sat(e_r[i] * 1.05f) + y * k;
+        if (ck_env > 0.001f) {                  /* il clic, fuori da effetti e pompa */
+            if (ck_wait > 0) ck_wait--;
+            else {
+                float u = 2.0f * ck_ph - 1.0f, c = 4.0f * u * (1.0f - (u < 0.0f ? -u : u)) * ck_env;
+                x += c; y += c;
+                ck_ph += ck_inc; if (ck_ph >= 1.0f) ck_ph -= 1.0f;
+                ck_env *= 0.9985f;
+            }
+        }
         x = x > 1.0f ? 1.0f : x < -1.0f ? -1.0f : x; y = y > 1.0f ? 1.0f : y < -1.0f ? -1.0f : y;
         e_gain += (gain - e_gain) * 0.004f;
         lr[2u * i] = (int32_t)(x * e_gain);

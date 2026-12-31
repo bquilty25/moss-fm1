@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* I 55 preset di fabbrica: il primo (0) e' vuoto, gli altri 54 organic house, sola batteria. Trame: x forte, o medio, - piano, 2/3 = colpo ripetuto, ? = a volte, . = pausa. */
+/* I 55 preset di fabbrica: 54 organic house, sola batteria, e in fondo BARE, vuoto, che la lista mostra per primo. Trame: x forte, o medio, - piano, 2/3 = colpo ripetuto, ? = a volte, . = pausa. */
 #pragma once
 typedef struct {
     const char *name;
@@ -40,7 +40,6 @@ static const char *const PAT[NT][20] = {
     {".............-..............-...", ".......-.............-..........", "..............-..................", "..........-.....", "........-.......................", "............-..............-....", "..............-...............-.", "................-...............", "....-.......-...", "..-...-...-...-.", "................", "..........o.....", "-..-..-.-..-..-.", ".............-2.", "......-...-.....", "...-......-....."},
 };
 static const preset_t PRESETS[] = {
-    {"BARE", {120, 0, 0, 30, 50, 55, 1, 45, 1}, 0, {0, 4, 8, 32, 44, 56, 68, 80, 92, 104, 116}, {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}, 0, 0},   /* vuoto: i suoni di TRACK_DEF, nessun colpo */
     {"GROVE", {121, 18, 2, 28, 52, 54, 1, 44, 2}, 1, {5, 17, 28, 40, 52, 64, 77, 88, 100, 112, 126}, {0, 16, 0, 255, 16, 255, 18, 16, 255, 255, 3}, 0, 4},
     {"HARBOR", {120, 14, 3, 30, 54, 66, 1, 50, 2}, 4, {4, 16, 29, 42, 52, 64, 76, 90, 100, 115, 124}, {0, 17, 16, 18, 255, 17, 255, 18, 255, 0, 255}, 6, 8},
     {"PRAIRIE", {122, 24, 2, 26, 56, 48, 1, 42, 2}, 8, {6, 16, 30, 43, 53, 66, 76, 88, 100, 112, 125}, {0, 255, 3, 16, 17, 16, 16, 255, 255, 255, 7}, 0, 6},
@@ -95,8 +94,14 @@ static const preset_t PRESETS[] = {
     {"PORCH", {118, 26, 3, 32, 48, 66, 3, 48, 2}, 6, {4, 128, 130, 144, 44, 147, 68, 80, 92, 106, 116}, {0, 19, 16, 19, 255, 17, 255, 255, 255, 1, 255}, 0, 6},
     {"LUMBER", {122, 12, 0, 26, 56, 54, 1, 46, 2}, 1, {1, 8, 134, 142, 52, 148, 149, 80, 103, 104, 116}, {0, 255, 19, 16, 16, 18, 17, 255, 1, 255, 255}, 0, 6},
     {"CLEARING", {120, 20, 2, 30, 50, 70, 1, 52, 2}, 0, {5, 129, 133, 143, 44, 147, 68, 88, 92, 104, 116}, {0, 19, 18, 18, 255, 16, 255, 16, 255, 255, 255}, 0, 6},
+    {"BARE", {120, 0, 0, 30, 50, 55, 1, 45, 1}, 0, {0, 4, 8, 32, 44, 56, 68, 80, 92, 104, 116}, {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}, 0, 0},   /* vuoto: i suoni di TRACK_DEF, nessun colpo */
 };
 #define N_PRESETS (sizeof PRESETS / sizeof PRESETS[0])
+/* Un salvataggio ricorda il preset col suo indice qui sopra: i preset nuovi si aggiungono in fondo, cosi' i vecchi
+ * salvataggi tengono nome e paesaggio. L'ordine in cui la manopola li mostra e' un altro: BARE (l'ultimo) per primo. */
+#define PRESET_HOME (N_PRESETS - 1u)
+static uint32_t preset_at(uint32_t pos) { return (pos + PRESET_HOME) % N_PRESETS; }     /* posto nella lista -> indice */
+static uint32_t preset_pos(uint32_t i) { return (i % N_PRESETS + N_PRESETS - PRESET_HOME) % N_PRESETS; }
 #define PJ_MAGIC 0x3453534Du            /* "MSS4" */
 
 static void preset_load(project_t *d, uint32_t i, int sounds_only)
